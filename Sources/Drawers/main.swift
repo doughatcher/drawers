@@ -56,6 +56,7 @@ import UniformTypeIdentifiers
         button.action = #selector(click)
         button.sendAction(on:[.leftMouseUp,.rightMouseUp])
         toggleItem.isVisible = true
+        chrome.followMenu(button)
         button.setAccessibilityCustomActions([
             NSAccessibilityCustomAction(name:"Switch drawer tabs") { [weak self] in
                 self?.togglePanel()

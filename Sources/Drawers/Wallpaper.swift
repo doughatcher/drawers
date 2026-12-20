@@ -1,13 +1,18 @@
 import AppKit
 import ImageIO
 
-// One color for the current display. Only read a local wallpaper thumbnail,
-// never the desktop surface, other windows, or a remote URL.
+// The material tracks the actual backdrop. Use the native menu appearance
+// for contrast. A local thumbnail is a fallback on displays without a
+// matching status button.
 struct DrawerTint: Equatable {
     let color: NSColor
     let dark: Bool
     static let cream = DrawerTint(color:MenuPalette.cream,dark:false)
     static let graphite = DrawerTint(color:MenuPalette.rgb(0x303239),dark:true)
+
+    static func menu(_ appearance:NSAppearance) -> DrawerTint {
+        appearance.bestMatch(from:[.darkAqua,.aqua]) == .darkAqua ? .graphite : .cream
+    }
 
     static func sample(_ image:CGImage, aspect:CGFloat) -> DrawerTint? {
         guard aspect.isFinite, aspect > 0 else { return nil }
@@ -58,6 +63,8 @@ final class Wallpaper {
         let aspect: CGFloat
         let dark: Bool
     }
+    private weak var button: NSStatusBarButton?
+    private var observation: NSKeyValueObservation?
     private var request: Request?
     private var revision = 0
     private var lastChange: Date?
@@ -66,13 +73,39 @@ final class Wallpaper {
     private(set) var tint = DrawerTint.cream
     var updated: (DrawerTint) -> Void = { _ in }
 
+    func observe(_ button:NSStatusBarButton) {
+        self.button = button
+        observation = button.observe(\.effectiveAppearance,options:[.new]) { [weak self] _,_ in
+            DispatchQueue.main.async {
+                guard let self, let screen = self.display ?? NSScreen.main else { return }
+                self.refresh(screen)
+            }
+        }
+    }
+
+    private func apply(_ color:DrawerTint) {
+        guard color != tint else { return }
+        tint = color
+        updated(color)
+    }
+
     func refresh(_ screen:NSScreen, force:Bool = false) {
+        display = screen
+        // Shuffle can leave desktopImageURL pointing to DefaultDesktop.heic
+        // forever. AppKit still changes the status item independently of the
+        // user's system appearance. Cancel any slower fallback result.
+        if let button, button.window?.screen == screen || NSScreen.screens.count == 1 {
+            revision += 1
+            request = nil
+            lastChange = nil
+            apply(.menu(button.effectiveAppearance))
+            return
+        }
         let next = Request(url:NSWorkspace.shared.desktopImageURL(for:screen),
                            aspect:screen.frame.width/max(screen.frame.height,1),
                            dark:NSApp.effectiveAppearance.bestMatch(from:[.aqua,.darkAqua]) == .darkAqua)
         let unchanged = !force && request == next
         let last = lastChange
-        display = screen
         request = next
         revision += 1
         let key = revision
@@ -88,9 +121,7 @@ final class Wallpaper {
             DispatchQueue.main.async { [weak self] in
                 guard let self, key == self.revision else { return }
                 self.lastChange = changed
-                guard color != self.tint else { return }
-                self.tint = color
-                self.updated(color)
+                self.apply(color)
             }
         }
     }
@@ -98,13 +129,13 @@ final class Wallpaper {
     func follow(_ window:NSWindow, on screen:NSScreen) {
         guard timer == nil || display !== screen else { return }
         if timer == nil {
-            // Wallpaper rotation doesn't always issue a Space or display
-            // notification. Check the URL while the drawer is visible.
-            let poll = Timer(timeInterval:1.5,repeats:true) { [weak self, weak window] timer in
+            // A status item can move to a new screen without a KVO change.
+            // Recheck while visible, including after sleep and Space changes.
+            let poll = Timer(timeInterval:0.75,repeats:true) { [weak self, weak window] timer in
                 guard let self, let window else { timer.invalidate(); return }
                 if let screen = window.screen, window.isVisible { self.refresh(screen) }
             }
-            poll.tolerance = 0.25
+            poll.tolerance = 0.12
             RunLoop.main.add(poll,forMode:.common)
             timer = poll
         }

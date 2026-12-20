@@ -68,10 +68,55 @@ enum MenuPalette {
     static let activeInk = rgb(0x211F19)
     static let idleInk = rgb(0x302F2B)
     static let selectedFill = rgb(0xFFFAEB)
-    static let tintOpacity: CGFloat = 0.55
-    static let skyOpacity: CGFloat = 0.90
-    static let footerOpacity: CGFloat = 0.46
+    static let tintOpacity: CGFloat = 0.39
+    static let skyOpacity: CGFloat = 0.52
+    static let footerOpacity: CGFloat = 0.31
     static let bottomRadius: CGFloat = 21
+}
+
+// An independent, passive surface lets the glass span the entire menu bar
+// even when the terminal accepts clicks or the drawer has wide side margins.
+// Only one panel exists during the transition between the still and live app.
+final class MenuFrost {
+    private let panel = floatingPanel()
+    private let material = glass()
+    private let wash = NSView()
+    private var live: CGRect?
+    private var moving: CGRect?
+    private var tint = DrawerTint.cream
+    var aligned: Bool {
+        guard let live else { return true }
+        return panel.isVisible && panel.isOnActiveSpace && panel.frame == live
+    }
+    init() {
+        panel.isExcludedFromWindowsMenu = true
+        material.material = .hudWindow
+        wash.wantsLayer = true
+        wash.autoresizingMask = [.width,.height]
+        material.addSubview(wash)
+        panel.contentView = material
+        wash.frame = material.bounds
+        apply(.cream)
+    }
+    func apply(_ next:DrawerTint) {
+        tint = next
+        material.appearance = NSAppearance(named:next.dark ? .darkAqua : .aqua)
+        let alpha = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency ? 1 : MenuPalette.skyOpacity
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        wash.layer?.backgroundColor = tint.color.withAlphaComponent(alpha).cgColor
+        CATransaction.commit()
+    }
+    func update(_ rect:CGRect?, transition:Bool = false) {
+        if transition { moving = rect } else { live = rect }
+        guard let band = live ?? moving else {
+            if panel.isVisible { panel.orderOut(nil) }
+            return
+        }
+        if panel.isVisible && !panel.isOnActiveSpace { panel.orderOut(nil) }
+        if panel.frame != band { panel.setFrame(band,display:true) }
+        if !panel.isVisible { panel.orderFrontRegardless() }
+    }
 }
 
 // One continuous, click-through frame with a transparent center. The separate
@@ -163,7 +208,12 @@ private final class ControlCover: NSView {
 
 final class DrawerChrome: NSObject {
     private let framePanel = floatingPanel()
+    let menuFrost = MenuFrost()
     private let wallpaper = Wallpaper()
+    func followMenu(_ button:NSStatusBarButton) {
+        wallpaper.observe(button)
+        refreshWallpaper()
+    }
     var tint: DrawerTint { wallpaper.tint }
     func refreshWallpaper() {
         if let screen = (attached ? framePanel.screen : nil) ?? NSScreen.main {
@@ -172,6 +222,7 @@ final class DrawerChrome: NSObject {
     }
     private func apply(_ tint:DrawerTint) {
         rim.tint = tint
+        menuFrost.apply(tint)
         strip.apply(tint)
         frost.appearance = NSAppearance(named:tint.dark ? .darkAqua : .aqua)
     }
@@ -208,7 +259,7 @@ final class DrawerChrome: NSObject {
         [shade] + handles + (strip.isHidden ? [] : [footer])
     }
     var externalFrameVisible: Bool {
-        guard attached, !hasTerminal else { return false }
+        guard attached, !hasTerminal, menuFrost.aligned else { return false }
         let parts = [framePanel] + externalParts + (coversControls && hover?.isValid != true ? [cover] : [])
         return parts.allSatisfy { $0.isVisible && $0.isOnActiveSpace }
     }
@@ -293,6 +344,7 @@ final class DrawerChrome: NSObject {
         }
     }
     @objc private func accessibilityChanged() {
+        menuFrost.apply(tint)
         rim.needsDisplay = true
     }
 
@@ -329,6 +381,7 @@ final class DrawerChrome: NSObject {
     }
 
     func hide() {
+        menuFrost.update(nil)
         wallpaper.stop()
         cancelSlide()
         detachContent()
@@ -356,12 +409,9 @@ final class DrawerChrome: NSObject {
         let flow = switching && animate
         selected = next
         attached = true
-        // Continue the material by one point behind the menu bar.
-        // Keep the app and the buttons on exact point boundaries.
-        var extent = outer
-        if outer.maxY == display.visibleFrame.maxY && outer.maxY < display.frame.maxY {
-            extent.size.height += 1
-        }
+        // Adjacent edges avoid a strip of double blur at Retina scale.
+        let extent = outer
+        menuFrost.update(Layout.menuBand(outer:outer,screen:display.frame,visible:display.visibleFrame))
         if hostedView !== content { detachContent() }
         let updateMask = extent.size != framePanel.frame.size || frost.maskImage == nil
         framePanel.setFrame(extent,display:false)
@@ -477,6 +527,7 @@ final class DrawerChrome: NSObject {
 // Animate the rim, tabs and optional Codex still together over inert glass.
 // The live window stays at its final size and retains keyboard and mouse input.
 final class Reveal {
+    private let menuFrost: MenuFrost?
     private let panel = floatingPanel()
     private let root = NSView()
     private let clip = CALayer()
@@ -500,7 +551,8 @@ final class Reveal {
         finish = nil
         action?()
     }
-    init() {
+    init(menuFrost:MenuFrost? = nil) {
+        self.menuFrost = menuFrost
         root.wantsLayer = true
         let background = glass()
         background.appearance = NSAppearance(named:.darkAqua)
@@ -531,6 +583,7 @@ final class Reveal {
     }
     func cancel() {
         sequence += 1
+        menuFrost?.update(nil,transition:true)
         finish = nil
         discardImage()
         panel.orderOut(nil)
@@ -542,6 +595,9 @@ final class Reveal {
         cancel()
         guard let top = NSScreen.screens.first?.frame.maxY else { swap(); return }
         let r = Layout.outer(Layout.cocoa(frame,top:top))
+        if let display = Layout.screen(for:frame) {
+            menuFrost?.update(Layout.menuBand(outer:r,screen:display.frame,visible:display.visibleFrame),transition:true)
+        }
         panel.setFrame(r,display:false)
         trim.tint = tint
         tabs.apply(tint)

@@ -45,3 +45,39 @@ final class WallpaperTests: XCTestCase {
         XCTAssertNil(DrawerTint.read(URL(string:"https://example.invalid/sky.jpg")!,aspect:1))
     }
 }
+
+final class MenuBarTests: XCTestCase {
+    private let screen = CGRect(x:0,y:0,width:1512,height:982)
+    private let visible = CGRect(x:0,y:0,width:1512,height:949)
+
+    func testFullMenuWidthForAnyDrawerInset() {
+        let band = CGRect(x:0,y:949,width:1512,height:33)
+        for padding:CGFloat in [0,14,72,300] {
+            let outer = CGRect(x:padding,y:199,width:1512-2*padding,height:750)
+            XCTAssertEqual(Layout.menuBand(outer:outer,screen:screen,visible:visible),band)
+        }
+    }
+
+    func testMenuBandFollowsSecondaryDisplayAndSideDock() {
+        let secondary = CGRect(x:-1920,y:200,width:1920,height:1080)
+        let desk = CGRect(x:-1850,y:200,width:1850,height:1056)
+        XCTAssertEqual(Layout.menuBand(outer:desk,screen:secondary,visible:desk),
+                       CGRect(x:-1920,y:1256,width:1920,height:24))
+    }
+
+    func testNoBandOverFullScreenOrDetachedApp() {
+        XCTAssertNil(Layout.menuBand(outer:screen,screen:screen,visible:screen))
+        XCTAssertNil(Layout.menuBand(outer:visible.offsetBy(dx:0,dy:-15),screen:screen,visible:visible))
+        XCTAssertNil(Layout.menuBand(outer:visible.offsetBy(dx:1512,dy:0),screen:screen,visible:visible))
+    }
+
+    func testShuffleUsesStatusAppearanceIndependentlyOfSystemTheme() throws {
+        for _ in 0..<8 {
+            for name in [NSAppearance.Name.vibrantDark,.vibrantLight,.aqua,.darkAqua] {
+                let tone = DrawerTint.menu(try XCTUnwrap(NSAppearance(named:name)))
+                XCTAssertEqual(tone.dark,name == .vibrantDark || name == .darkAqua)
+                XCTAssertEqual(tone.active.brightnessComponent > 0.5,tone.dark)
+            }
+        }
+    }
+}

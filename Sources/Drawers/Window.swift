@@ -110,12 +110,13 @@ final class WindowDrawer {
     init(bundleID: String = "com.openai.codex", chrome: DrawerChrome = DrawerChrome()) {
         self.bundleID = bundleID
         self.chrome = chrome
+        self.reveal = Reveal(menuFrost:chrome.menuFrost)
     }
     var report: (String) -> Void = { _ in }
     private var current: Session?
     private var parked: Session?
     let chrome: DrawerChrome
-    private let reveal = Reveal()
+    private let reveal: Reveal
     private let slide = CodexSlide()
     func discardImage() {
         slide.discard()

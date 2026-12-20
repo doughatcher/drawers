@@ -28,6 +28,14 @@ enum Layout {
     static func same(_ a:CGRect, _ b:CGRect) -> Bool {
         abs(a.minX-b.minX)<1.1 && abs(a.minY-b.minY)<1.1 && abs(a.width-b.width)<1.1 && abs(a.height-b.height)<1.1
     }
+    // Only bridge the reserved strip on the drawer's own display. Keep
+    // the inset body, resize handles and terminal outside the menu band.
+    static func menuBand(outer:CGRect, screen:CGRect, visible:CGRect) -> CGRect? {
+        let height = screen.maxY-visible.maxY
+        guard height > 0, !outer.isEmpty, abs(outer.maxY-visible.maxY) <= 1,
+              outer.intersects(visible) else { return nil }
+        return CGRect(x:screen.minX,y:visible.maxY,width:screen.width,height:height)
+    }
     static func screen(for frame:CGRect) -> NSScreen? {
         guard let top = NSScreen.screens.first?.frame.maxY else { return nil }
         let center = CGPoint(x:frame.midX,y:top-frame.midY)
