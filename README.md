@@ -9,9 +9,11 @@
 <a href="https://github.com/doughatcher/drawers/issues">Support</a> ·
 <a href="https://doughatcher.github.io/drawers/privacy/">Privacy</a></p>
 
+[![Interactive preview of the split terminal, drawer tabs and menu bar](docs/assets/social.png)](https://doughatcher.github.io/drawers/#demo)
+
 ## Getting started
 
-Drawers is a free, MIT-licensed Mac menu bar utility. The direct build requires an Apple silicon Mac running macOS 27 or later. Download the ZIP from [Releases](https://github.com/doughatcher/drawers/releases), unzip it, and drag Drawers into Applications. Press **Control–Space** to open the drawer. **Control–Shift–Space** switches between your app and a built-in terminal.
+Drawers is a free, MIT-licensed Mac menu bar utility. The direct build requires an Apple silicon Mac running macOS 27 or later. [Download Drawers 1.5.0](https://github.com/doughatcher/drawers/releases/download/v1.5.0/Drawers-1.5.0-mac-arm64.zip), unzip it, and drag Drawers into Applications. Press **Control–Space** to open the drawer. **Control–Shift–Space** switches between your app and a built-in terminal.
 
 The first tab controls an existing app window using Accessibility. Hiding that tab hides all windows of that app. The optional icon feature changes macOS settings that persist outside Drawers. Read [recovery instructions](#hide-menu-bar-icons) before uninstalling. The terminal runs commands with your local user permissions.
 
@@ -19,7 +21,7 @@ The first tab controls an existing app window using Accessibility. Hiding that t
 
 Open Drawers from Applications. A light click anywhere on its menu bar button reveals or hides your chosen icons. Force Click on a supported trackpad or Option-click to toggle the app drawer. Right-click and choose **Show Drawer Tabs** for the app picker. Click the bottom tabs to switch between your first app and Terminal.
 
-The first tab uses your existing ChatGPT window. Switch to Codex and choose a local chat first. The first tab menu also offers Claude, OpenCode and Choose Application. If Claude is missing, Get Claude opens its download page.
+The first tab defaults to Codex. If you use Codex inside ChatGPT, choose a local chat first. The first tab menu also offers Claude, OpenCode and Choose Application. If Claude is missing, Get Claude opens its download page.
 
 **Terminal** opens a shell inside Drawers. It starts your account’s login shell in your home folder. Switching tabs or hiding the drawer keeps the shell, its scrollback and running programs alive. Command-C copies selected text, Command-V pastes and Control-C interrupts the foreground command. Type `exit` to end the current shell. Closing or exiting the last visible shell leaves the drawer open with a fresh prompt. Use Control–Space to put it away. A shell that exits while hidden stays closed until you reopen Terminal. Quitting Drawers ends all embedded sessions. Existing Apple Terminal windows are independent.
 

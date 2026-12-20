@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drawers — A drop-down workspace for Mac</title><meta name="description" content="Bring an app and a split terminal down from the Mac menu bar with one shortcut. Free and open source for Apple silicon.">
+<link rel="canonical" href="https://doughatcher.github.io/drawers/"><link rel="icon" href="./assets/drawers.png">
+<meta property="og:title" content="Drawers — A drop-down workspace for Mac"><meta property="og:description" content="Bring an app and a split terminal down from the Mac menu bar with one shortcut. Free and open source for Apple silicon.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://doughatcher.github.io/drawers/">
+<meta property="og:image" content="https://doughatcher.github.io/drawers/assets/social.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./style.css"><script src="./demo.js" defer></script>
+</head>
+<body><a class="skip" href="#main">Skip to content</a><header class="wrap"><a class="brand" href="./"><img width="42" height="42" src="./assets/drawers.png" alt="">Drawers</a>
+<nav aria-label="Primary"><a href="./guide/">Guide</a><a href="./releases/">Releases</a><a href="https://github.com/doughatcher/drawers">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav></header>
+<main id="main">
+<section class="hero wrap"><h1>Your workspace, <em>on demand.</em></h1>
+<p>Pull down your favorite Mac app and a split terminal. <br>Press Control–Space to tuck them away.</p>
+<div class="actions"><a class="primary" href="https://github.com/doughatcher/drawers/releases/download/v1.5.0/Drawers-1.5.0-mac-arm64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download for Mac</a><a href="./guide/">Read the guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+<div class="compat">Free &amp; open source &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; macOS 27+</div></section>
+<figure class="wrap" id="demo">
+<div class="desktop">
+<div class="menubar"><strong>Finder</strong><span class="wide">File &nbsp; Edit &nbsp; View &nbsp; Go &nbsp; Window &nbsp; Help</span>
+<span class="icons"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 8V6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V8Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></svg></span>
+<button id="extras" title="Show or hide menu bar icons" aria-label="Show extra menu bar icons" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8l4 4-4 4m7 0h5"/><rect x="1.5" y="4" width="21" height="16" rx="3"/></svg></button>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 8q10-9 20 0M5 12q7-7 14 0M8.5 16q3.5-4 7 0M12 19v.2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M20 20l-5-5"/><circle cx="10" cy="10" r="7"/></svg><b>9:41 AM</b></div>
+<div class="drawer">
+<div class="panes" id="shell"><div>
+<b>~/studio/drawers</b> <i>main</i><br><span>❯</span> swift test<br><br>
+<small>Building for debugging…</small><br>
+<span>✓</span> Build complete! <small>(1.2s)</small><br>
+<span>✓</span> 75 tests passed<br><br>
+<span>❯</span> <span class="cursor"></span>
+</div><div class="second">
+<b>~/studio/site</b> <i>main</i><br><span>❯</span> git status --short<br><br>
+<i>M</i>&nbsp; index.html<br><i>M</i>&nbsp; style.css<br><span>??</span> dusk.svg<br><br>
+<span>❯</span> <small>git diff</small></div></div>
+<div class="chat" id="chat" hidden><strong>Codex</strong><div><p>Does the drawer stay centered when I resize it?</p>
+<p>Yes. Drag either edge and the opposite side moves by the same amount.</p>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg> Passed both resize tests</span></div></div>
+<div class="tabs"><button id="appTab" aria-controls="chat" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 15H4a2 2 0 0 1-2-2V5c0-1.3 1-2 2-2h11a2 2 0 0 1 2 2v2"/><rect x="6" y="7" width="16" height="13" rx="2"/></svg> Codex</button>
+<button id="termTab" aria-controls="shell" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8l4 4-4 4m7 0h5"/><rect x="1.5" y="4" width="21" height="16" rx="3"/></svg> Terminal</button></div>
+</div>
+</div>
+<figcaption><span>Interactive preview <span class="wide">· Try the tabs and menu bar</span></span>
+<button id="toggle" aria-expanded="true"><span>Hide drawer</span> <kbd>⌃</kbd><kbd>Space</kbd></button></figcaption></figure>
+<section class="wrap features">
+<div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 15H4a2 2 0 0 1-2-2V5c0-1.3 1-2 2-2h11a2 2 0 0 1 2 2v2"/><rect x="6" y="7" width="16" height="13" rx="2"/></svg><h2>Keep your place.</h2><p>Pair Codex, Claude, or another app with a local shell. Switch tabs and come back to the same session.</p></div>
+<div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v18"/><rect x="2" y="3" width="20" height="18" rx="3"/></svg><h2>Give each job a pane.</h2><p>Split right or down. Watch tests in one pane while you edit in another. Drop a file to insert its path.</p></div>
+<div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h16v16H4zM4 10h16m-9-3h1m3 0h1"/></svg><h2>Clear the menu bar.</h2><p>Choose the icons you want to tuck away. One click on the chevron brings them back.</p></div>
+</section>
+<section class="wrap closer"><h2>Set up your first drawer.</h2><p>Learn the shortcuts, pick an app, and see which permissions each feature needs.</p><a href="./guide/">Open the guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></section></main>
+<footer class="wrap"><div><a class="brand" href="./"><img width="42" height="42" src="./assets/drawers.png" alt="">Drawers</a><p>Made by Doug Hatcher · <a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a></p></div>
+<nav aria-label="More"><a href="./guide/">Guide</a><a href="./privacy/">Privacy</a><a href="https://github.com/doughatcher/drawers/issues">Support <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav></footer>
+</body></html>
