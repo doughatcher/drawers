@@ -7,6 +7,14 @@ final class SettingsModel: ObservableObject {
     @Published var login = SMAppService.mainApp.status == .enabled
     @Published var collapsed = false
     @Published var busy = false
+    @Published var canCapture = false
+    var clearSlide: () -> Void = {}
+    func allowCapture() {
+        canCapture = CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess()
+        if !canCapture, let url = URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
+        }
+    }
     var open: (Int) -> Void = { _ in }
     var choose: (AppChoice?) -> Void = { _ in }
     var resize: () -> Void = {}
@@ -60,6 +68,15 @@ struct SettingsView: View {
     @AppStorage("height") var height = 75
     @AppStorage("coverControls") var coverControls = true
     @AppStorage("animate") var animate = true
+    @AppStorage("codexSlide") var codexSlide = false
+    private var transition: Binding<Int> {
+        Binding(get: { !animate ? 0 : (codexSlide ? 2 : 1) }, set: { choice in
+            animate = choice != 0
+            codexSlide = choice == 2
+            if codexSlide { model.canCapture = CGPreflightScreenCaptureAccess() }
+            else { model.clearSlide() }
+        })
+    }
     @AppStorage("rememberBar") var remember = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -133,10 +150,20 @@ struct SettingsView: View {
                     Toggle("Hide when switching to another app", isOn: $autoHide)
                     HStack {
                         Text("Transition")
-                        Picker("Transition",selection:$animate) {
-                            Text("Glass reveal").tag(true)
-                            Text("Instant").tag(false)
-                        }.labelsHidden().pickerStyle(.segmented).frame(width:218)
+                        Picker("Transition",selection:transition) {
+                            Text("Instant").tag(0)
+                            Text("Glass reveal").tag(1)
+                            Text("Codex slide").tag(2)
+                        }.labelsHidden().pickerStyle(.segmented)
+                    }
+                    if codexSlide && animate {
+                        HStack {
+                            Text(model.canCapture
+                                 ? "A still of your last Codex window slides with the tabs. Kept in memory for up to 2 minutes."
+                                 : "Codex slide needs Screen Recording access for a temporary window image. Glass reveal is active until allowed.")
+                                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                            if !model.canCapture { Button("Allow…") { model.allowCapture() } }
+                        }
                     }
                     Toggle("Cover traffic lights until hover",isOn:$coverControls)
                         .onChange(of:coverControls) { _,_ in model.resize() }

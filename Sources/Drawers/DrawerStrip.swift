@@ -42,6 +42,7 @@ enum Motion {
     static var enabled: Bool {
         UserDefaults.standard.bool(forKey:"animate") && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
+    static func duration(opening:Bool) -> TimeInterval { opening ? 0.265 : 0.205 }
     static let settle = CAMediaTimingFunction(controlPoints:0.23,0.78,0.23,1)
     static let leave = CAMediaTimingFunction(controlPoints:0.4,0,0.65,1)
 }

@@ -189,6 +189,28 @@ final class DrawerChrome: NSObject {
     private let cover = floatingPanel(clicks:true)
     private var hover: Timer?
     private var attached = false
+    private var coversControls = false
+
+    // The AX window belongs to another process. Group our own panels so
+    // AppKit moves them together, and check membership even at equal bounds.
+    private var externalParts: [DrawerPanel] {
+        [shade] + handles + (strip.isHidden ? [] : [footer])
+    }
+    var externalFrameVisible: Bool {
+        guard attached, !hasTerminal else { return false }
+        let parts = [framePanel] + externalParts + (coversControls && hover?.isValid != true ? [cover] : [])
+        return parts.allSatisfy { $0.isVisible && $0.isOnActiveSpace }
+    }
+    private func ungroup() {
+        for child in framePanel.childWindows ?? [] { framePanel.removeChildWindow(child) }
+    }
+    private func group() {
+        if strip.isHidden && footer.parent === framePanel { framePanel.removeChildWindow(footer) }
+        for part in externalParts where part.parent !== framePanel {
+            framePanel.addChildWindow(part,ordered:part === shade ? .below : .above)
+        }
+    }
+
     var primary = "Codex"
     private(set) var selected = 0
     var switchTo: (Int) -> Void = {_ in}
@@ -240,6 +262,11 @@ final class DrawerChrome: NSObject {
         cover.contentView = target
         cover.level = NSWindow.Level(rawValue:NSWindow.Level.floating.rawValue+1)
     }
+    func visibleCover(in frame:CGRect) -> CGRect? {
+        guard coversControls, cover.isVisible, cover.isOnActiveSpace, let top = NSScreen.screens.first?.frame.maxY else { return nil }
+        let window = Layout.cocoa(frame,top:top)
+        return cover.frame.offsetBy(dx:-window.minX,dy:-window.minY)
+    }
     private func uncover() {
         cover.orderOut(nil)
         hover?.invalidate()
@@ -290,7 +317,9 @@ final class DrawerChrome: NSObject {
     func hide() {
         cancelSlide()
         detachContent()
+        ungroup()
         attached = false
+        coversControls = false
         hover?.invalidate()
         for p in [framePanel,footer,cover,shade] + handles { p.orderOut(nil) }
     }
@@ -300,6 +329,12 @@ final class DrawerChrome: NSObject {
         guard let display = NSScreen.screens.first(where:{$0.frame.contains(CGPoint(x:r.midX,y:r.midY))}) else { return }
         let outer = Layout.outer(r).intersection(display.visibleFrame)
         guard !outer.isNull else { return }
+        // Re-ordering an already visible panel need not move it to the
+        // destination Space. Withdraw the whole group before reattaching.
+        if attached && !hasTerminal {
+            if !externalFrameVisible { hide() }
+            else if content != nil { ungroup() }
+        }
         let next = content == nil ? 0 : 1
         let switching = attached && selected != next
         let flow = switching && animate
@@ -357,9 +392,12 @@ final class DrawerChrome: NSObject {
             panel.setFrame(CGRect(x:x,y:r.minY,width:Layout.side,height:r.height),display:false)
             panel.orderFrontRegardless()
         }
+        if content == nil { group() }
         strip.show(primary:primary,shell:content != nil,animated:flow)
         if flow { dissolve(in:opening) }
+        coversControls = false
         if let controls, frame.contains(controls) {
+            coversControls = true
             let area = Layout.cocoa(controls.insetBy(dx:-4,dy:-4),top:desktop.frame.maxY)
             cover.contentView?.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
             cover.setFrame(area,display:true)
@@ -387,7 +425,7 @@ final class DrawerChrome: NSObject {
         let motion = CABasicAnimation(keyPath:"transform.translation.y")
         motion.fromValue = from
         motion.toValue = to
-        motion.duration = (opening ? 0.265 : 0.205) * max(0.4,abs(to-from)/max(1,abs(distance)))
+        motion.duration = Motion.duration(opening:opening) * max(0.4,abs(to-from)/max(1,abs(distance)))
         motion.timingFunction = opening ? Motion.settle : Motion.leave
         motion.fillMode = .both
         motion.isRemovedOnCompletion = opening
@@ -420,13 +458,31 @@ final class DrawerChrome: NSObject {
 
 }
 
-// Animate a compositor mask over an inert material panel. No screen snapshots,
-// live AX frame interpolation, focus capture or input blocking.
+// Animate the rim, tabs and optional Codex still together over inert glass.
+// The live window stays at its final size and retains keyboard and mouse input.
 final class Reveal {
     private let panel = floatingPanel()
     private let root = NSView()
     private let clip = CALayer()
+    private let trim = CreamRim()
+    private let picture = CALayer()
+    private let cover = CALayer()
+    var showingImage: Bool { picture.contents != nil }
+    func discardImage() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        picture.contents = nil
+        picture.isHidden = true
+        CATransaction.commit()
+    }
+    private let tabs = DrawerStrip(frame:.zero)
     private var sequence = 0
+    private var finish: (() -> Void)?
+    func paired() {
+        let action = finish
+        finish = nil
+        action?()
+    }
     init() {
         root.wantsLayer = true
         let background = glass()
@@ -435,6 +491,20 @@ final class Reveal {
         background.frame = root.bounds
         background.autoresizingMask = [.width,.height]
         root.addSubview(background)
+        // Move the same rim and tab layout as the live drawer. The material
+        // underneath stays still, avoiding repeated backdrop sampling.
+        trim.wantsLayer = true
+        picture.cornerRadius = 15
+        picture.cornerCurve = .continuous
+        picture.masksToBounds = true
+        picture.isHidden = true
+        cover.cornerRadius = 7
+        picture.addSublayer(cover)
+        trim.layer?.addSublayer(picture)
+        tabs.appearance = NSAppearance(named:.aqua)
+        tabs.setAccessibilityHidden(true)
+        trim.addSubview(tabs)
+        root.addSubview(trim)
         panel.contentView = root
         panel.level = NSWindow.Level(rawValue:NSWindow.Level.floating.rawValue+3)
         clip.backgroundColor = NSColor.black.cgColor
@@ -444,27 +514,42 @@ final class Reveal {
     }
     func cancel() {
         sequence += 1
+        finish = nil
+        discardImage()
         panel.orderOut(nil)
         clip.removeAllAnimations()
+        trim.layer?.removeAnimation(forKey:"reveal")
         root.layer?.removeAllAnimations()
     }
-    func run(frame:CGRect,opening:Bool,swap:@escaping () -> Void) {
+    func run(frame:CGRect,opening:Bool,primary:String,image:SlideImage? = nil,swap:@escaping () -> Void) {
         cancel()
         guard let top = NSScreen.screens.first?.frame.maxY else { swap(); return }
         let r = Layout.outer(Layout.cocoa(frame,top:top))
-        panel.setFrame(r,display:true)
+        panel.setFrame(r,display:false)
+        trim.frame = root.bounds
+        trim.opening = CGRect(x:Layout.side,y:Layout.tabBar,width:frame.width,height:frame.height)
+        tabs.frame = CGRect(x:0,y:0,width:r.width,height:Layout.tabBar)
+        tabs.show(primary:primary,shell:false,animated:false)
         let key = sequence
-        let slide: Double = opening ? 0.19 : 0.155
-        let fade: Double = opening ? 0.11 : 0.085
+        let slide: Double = image != nil ? Motion.duration(opening:opening) : (opening ? 0.16 : 0.155)
+        let fade: Double = image != nil ? 0.065 : (opening ? 0.11 : 0.085)
         // Never assign frame while a previous transform is active. A second
         // opening otherwise starts with the mask displaced by a full height.
         let offset = r.height * (root.isFlipped ? -1 : 1)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        if let image {
+            picture.frame = trim.opening
+            picture.contents = image.bitmap
+            picture.isHidden = false
+            cover.isHidden = image.cover == nil
+            cover.frame = image.cover ?? .zero
+            cover.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        }
         clip.transform = CATransform3DIdentity
         clip.bounds = CGRect(origin:.zero,size:r.size)
         clip.position = CGPoint(x:r.width/2,y:r.height/2)
-        clip.opacity = opening ? 1 : 0
+        clip.opacity = opening || image != nil ? 1 : 0
         clip.transform = opening ? CATransform3DMakeTranslation(0,offset,0) : CATransform3DIdentity
         CATransaction.commit()
         panel.orderFrontRegardless()
@@ -483,6 +568,7 @@ final class Reveal {
                 animation.toValue = opening ? 0 : offset
                 clip.transform = opening ? CATransform3DIdentity : CATransform3DMakeTranslation(0,offset,0)
                 clip.add(animation,forKey:"reveal")
+                trim.layer?.add(animation,forKey:"reveal")
             } else {
                 animation.fromValue = opening ? 1 : 0
                 animation.toValue = opening ? 0 : 1
@@ -491,11 +577,33 @@ final class Reveal {
             }
             CATransaction.commit()
         }
+        if !opening && image != nil {
+            // The still already matches the live content. Commit it before
+            // hiding the app, then slide immediately without a second fade.
+            panel.displayIfNeeded()
+            CATransaction.flush()
+            swap()
+            guard sequence == key else { return }
+            phase(true) { [weak self] in self?.cancel() }
+            return
+        }
         phase(opening) { [weak self] in
             guard let self else { return }
+            // The first AX read can still describe the old Space. Keep
+            // the glass in place until the real window and rim are paired.
+            self.finish = { [weak self] in
+                guard let self, self.sequence == key else { return }
+                phase(!opening) { [weak self] in self?.cancel() }
+            }
             swap()
             guard self.sequence == key else { return }
-            phase(!opening) { [weak self] in self?.panel.orderOut(nil) }
+            if !opening { self.paired() }
+            else if self.finish != nil {
+                DispatchQueue.main.asyncAfter(deadline:.now()+0.25) { [weak self] in
+                    guard let self, self.sequence == key else { return }
+                    self.paired()
+                }
+            }
         }
     }
 }

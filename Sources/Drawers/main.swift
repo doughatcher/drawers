@@ -85,7 +85,18 @@ import UniformTypeIdentifiers
         model.open = { [weak self] id in self?.runAction(id) }
         model.choose = { [weak self] app in self?.choose(app) }
         model.resize = { [weak self] in self?.screens() }
+        model.clearSlide = { [weak self] in self?.discardImages() }
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+                     NSWorkspace.sessionDidResignActiveNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(discardImages),name:name,object:nil)
+        }
+        if defaults.bool(forKey:"codexSlide") {
+            model.canCapture = CGPreflightScreenCaptureAccess()
+            print("Codex slide access=\(model.canCapture)")
+            fflush(stdout)
+        }
         NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(activated),name:NSWorkspace.didActivateApplicationNotification,object:nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(spaceChanged),name:NSWorkspace.activeSpaceDidChangeNotification,object:nil)
         NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(unhidden(_:)),name:NSWorkspace.didUnhideApplicationNotification,object:nil)
         NotificationCenter.default.addObserver(self,selector:#selector(screens),name:NSApplication.didChangeScreenParametersNotification,object:nil)
         if smoke {
@@ -129,12 +140,16 @@ import UniformTypeIdentifiers
     }
     @objc func unhidden(_ note:Notification) {
         if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication, let id = app.bundleIdentifier {
-            drawers[id]?.externalUnhide(app)
+            drawers[id]?.externalUnhide(app,selected:showing == id)
         }
     }
     @objc func activated() {
         guard !popover.isVisible else { return }
         if let showing { drawers[showing]?.focusChanged() }
+    }
+    @objc func discardImages() { drawers.values.forEach { $0.discardImage() } }
+    @objc func spaceChanged() {
+        if let showing { drawers[showing]?.spaceChanged() }
     }
     @objc func screens() {
         if showing == AppChoice.terminal.id { shell.refreshSize() }
@@ -207,12 +222,16 @@ import UniformTypeIdentifiers
         }
         model.allowed = AXIsProcessTrusted()
         model.login = SMAppService.mainApp.status == .enabled
+        if defaults.bool(forKey:"codexSlide") { model.canCapture = CGPreflightScreenCaptureAccess() }
         NSApp.activate(ignoringOtherApps:true)
         panel?.makeKeyAndOrderFront(nil)
         poll?.invalidate()
         poll = Timer.scheduledTimer(withTimeInterval:1,repeats:true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                if self.defaults.bool(forKey:"codexSlide") && !self.model.canCapture && CGPreflightScreenCaptureAccess() {
+                    self.model.canCapture = true
+                }
                 let allowed = AXIsProcessTrusted()
                 if allowed != self.model.allowed {
                     self.model.allowed = allowed
@@ -252,6 +271,7 @@ import UniformTypeIdentifiers
             app = AppChoice.builtIns.first { $0.id == id } ?? AppChoice(id:id,name:url.deletingPathExtension().lastPathComponent)
         }
         guard let app else { return }
+        if tabs.primary.id != app.id { discardImages() }
         tabs.change(app)
         if fromPopover { selectTab(0) }
     }

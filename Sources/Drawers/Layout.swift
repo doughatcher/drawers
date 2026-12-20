@@ -28,10 +28,15 @@ enum Layout {
     static func same(_ a:CGRect, _ b:CGRect) -> Bool {
         abs(a.minX-b.minX)<1.1 && abs(a.minY-b.minY)<1.1 && abs(a.width-b.width)<1.1 && abs(a.height-b.height)<1.1
     }
-    static func target(percentage: Int) -> CGRect? {
+    static func screen(for frame:CGRect) -> NSScreen? {
+        guard let top = NSScreen.screens.first?.frame.maxY else { return nil }
+        let center = CGPoint(x:frame.midX,y:top-frame.midY)
+        return NSScreen.screens.first { $0.frame.contains(center) }
+    }
+    static func target(percentage: Int, display:NSScreen? = nil) -> CGRect? {
         let screens = NSScreen.screens
         guard let primary = screens.first,
-              let screen = screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return nil }
+              let screen = display ?? screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return nil }
         return inset(frame(visible: screen.visibleFrame, desktopTop: primary.frame.maxY, percent: percentage,
                            padding:CGFloat(UserDefaults.standard.double(forKey:"sidePadding"))))
     }
