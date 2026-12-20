@@ -2,7 +2,7 @@
 
 <h1 align="center">Drawers</h1>
 
-<p align="center">Bring an app and a split terminal down from your Mac menu bar.<br>
+<p align="center">A familiar set of controls for Mac, iPhone, iPad, Apple Watch and Apple TV.<br>
 <a href="https://doughatcher.github.io/drawers/">Homepage</a> ·
 <a href="https://doughatcher.github.io/drawers/guide/">Guide</a> ·
 <a href="https://github.com/doughatcher/drawers/releases">Releases</a> ·
@@ -13,9 +13,20 @@
 
 ## Getting started
 
-Drawers is a free, MIT-licensed Mac menu bar utility. The direct build requires an Apple silicon Mac running macOS 27 or later. [Download Drawers 1.5.0](https://github.com/doughatcher/drawers/releases/download/v1.5.0/Drawers-1.5.0-mac-arm64.zip), unzip it, and drag Drawers into Applications. Press **Control–Space** to open the drawer. **Control–Shift–Space** switches between your app and a built-in terminal.
+On Mac, Drawers brings your favorite app, a persistent terminal and Apple Shortcuts down from the menu bar. The direct build requires an Apple silicon Mac running macOS 27 or later. [Download Drawers 1.8.0](https://github.com/doughatcher/drawers/releases/download/v1.8.0/Drawers-1.8.0-mac-arm64.zip), unzip it, and drag Drawers into Applications. Press **Control–Space** to open the drawer. **Control–Shift–Space** switches between your app and a built-in terminal.
 
 The first tab controls an existing app window using Accessibility. Hiding that tab hides all windows of that app. The optional icon feature changes macOS settings that persist outside Drawers. Read [recovery instructions](#hide-menu-bar-icons) before uninstalling. The terminal runs commands with your local user permissions.
+
+## One set of controls, five screens
+
+| Platform | Try it | Availability |
+| --- | --- | --- |
+| Mac | Drop down Codex, split a terminal, or open your pinned shortcuts. | Apple silicon, macOS 27+. [Get the Mac release](https://github.com/doughatcher/drawers/releases/tag/v1.8.0). |
+| iPhone and iPad | Launch a favorite app or review a shortcut in a compact panel. Open the full app for side-by-side controls on wider screens. | iOS and iPadOS 26+. Build the Drawers scheme. |
+| Apple Watch | Open the launcher from a complication, control music or mark a parking spot. | watchOS 26+. Build DrawersWatch. |
+| Apple TV | Pick a Top Shelf card, change inputs or review a vehicle action with the remote. | tvOS 26+. Build DrawersTV. |
+
+The companion apps are developer previews. [Build them in Xcode](Start/README.md#development) or [try a simulator with sample data](Start/Bridge/README.md#verification). The optional [private bridge](Start/Bridge/README.md) maps a small set of actions to your own equipment. The illustrated Tucson is a reference setup. Adapt the entity IDs, accessory names and service calls before pairing. No household credentials are included.
 
 ## Window tabs
 
@@ -42,9 +53,11 @@ If macOS asks for Accessibility, allow Drawers to control **ChatGPT** and any ot
 
 Enable **Drawers Settings → Show Shortcuts tab**. Open the drawer and click **Shortcuts** beside Terminal. Control–Shift–Space cycles through all enabled tabs. Turning off Shortcuts leaves your pins in place and restores the two-tab layout.
 
-Search by name across your library. Click a tile to run it. Use its **…** menu or right-click to pin it or choose **Move to**. Choose **Automatic** to follow the folder and name again. Pins stay at the top of All Shortcuts.
+The local 1.8 build opens **Controls** first. A paired Mac can show the latest available Tucson reading, review climate and lock requests, switch inputs and open a doorbell preview. Front Door opens Apple Home on the Mac. Quick Launch includes Dot, a new Codex session, Music and Desktop. See [home service setup](Start/README.md) and [the roadmap](Start/ROADMAP.md).
 
-Drawers 1.7 reads your Car, Tucson, Desktop and lighting folders. Lighting actions with a room name appear under that room and in **All lights**. A Tucson folder gets a Hampton Grey illustration. The picture is decorative. Drawers has no live vehicle status.
+Choose **All Shortcuts** to search by name across your library. Click a tile to run it. Use its **…** menu or right-click to pin it or choose **Move to**. Choose **Automatic** to follow the folder and name again. Pins stay at the top of All Shortcuts.
+
+Drawers 1.7 reads your Car, Tucson, Desktop and lighting folders. Lighting actions with a room name appear under that room and in **All lights**. A Tucson folder gets a Hampton Grey illustration. The illustration in All Shortcuts is decorative. Status in Controls comes from a paired home service.
 
 Use **+** beside Groups or Lighting to create a group or room. Use **+** beside its title to move shortcuts into it. Right-click a group you created to rename or remove it. Removing a group restores automatic sorting and keeps its shortcuts. In narrow drawers use the sidebar button to switch groups and add new ones.
 
@@ -109,7 +122,7 @@ Drawers changes the selected apps’ **Allow in the Menu Bar** switches. Icons o
 
 Use Xcode with the macOS 27 SDK. Swift Package Manager fetches the pinned dependencies on the first build. Run `swift test` and `./build.sh`. The output is `.build/Drawers.app`. Set SIGN_IDENTITY to an Apple Development signing identity to keep a stable local signature. Without it, the script signs ad hoc. Changing the signing identity may require approval again. Local builds use your own signature. Public binaries are distributed through GitHub Releases.
 
-Drawers has no updater, network service or key logger. The shortcut recorder receives local key presses only while recording. The app stores choices, recovery information and any file access bookmark locally. The optional icon controls rely on an undocumented Control Center preferences format that can change in future macOS versions.
+The Mac app has no updater or inbound network listener. If configured, Controls connects to your paired home service over pinned HTTPS and stores its own device credential in Keychain. The shortcut recorder receives local key presses only while recording. The app stores choices, recovery information and any file access bookmark locally. The optional icon controls rely on an undocumented Control Center preferences format that can change in future macOS versions.
 
 The layout and inventory code are adapted from [Hidden Bar v1.11.2](https://github.com/consolelabs/hidden/tree/af0f151cc84988b0a3606465d312b7d0ab8ce3d8). The menu bar switch and recovery code and tests are adapted from [floweredao/hidden](https://github.com/floweredao/hidden/tree/632e64e82e2f47ff7e86bb6dd9f6a468cb762e53). Their [MIT license](Resources/Hidden-Bar-LICENSE.txt) is included in the app and source.
 

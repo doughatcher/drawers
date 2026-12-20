@@ -1,0 +1,18 @@
+services:
+  doorbell:
+    image: drawers-doorbell:local
+    build: ./camera
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 300m
+    cpus: "1.5"
+    volumes:
+      - ../camera:/frames
+      - ${DRAWERS_NEST:?Set path to the dedicated Nest socket}:/nest:ro
+    logging:
+      options:
+        max-size: "1m"
+        max-file: "2"

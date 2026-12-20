@@ -1,0 +1,26 @@
+name: drawers
+services:
+  bridge:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 160m
+    ports:
+      - "${DRAWERS_LAN:?Set a private LAN address}:8443:8443"
+      - "${DRAWERS_LAN:?Set a private LAN address}:8481:8080"
+    environment:
+      GAME_ORIGIN: "http://${DRAWERS_LAN}:8481"
+    volumes:
+      - ../data:/drawers/data
+      - ../private:/drawers/private:ro
+      - ../policy:/drawers/policy:ro
+      - ${DRAWERS_SOCKET:-../home}:/drawers/home:ro
+      - ../status:/drawers/status:ro
+      - ../camera:/drawers/camera:ro
+    logging:
+      options:
+        max-size: "2m"
+        max-file: "2"

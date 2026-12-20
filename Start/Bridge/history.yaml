@@ -1,0 +1,21 @@
+services:
+  history:
+    image: python:3.13-alpine
+    network_mode: none
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 70m
+    volumes:
+      - ./history.py:/history.py:ro
+      - ${HA_STORAGE:?Set HA_STORAGE}/home-assistant_v2.db:/history/ha.db:ro
+      - ${HA_STORAGE}/home-assistant_v2.db-shm:/history/ha.db-shm:ro
+      - ${HA_STORAGE}/home-assistant_v2.db-wal:/history/ha.db-wal:ro
+      - ../status:/status
+    command: ["python","-B","/history.py"]
+    logging:
+      options:
+        max-size: "1m"
+        max-file: "1"

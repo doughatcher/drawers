@@ -1,0 +1,14 @@
+[Unit]
+Description=Drawers Living Room input controls
+
+[Service]
+WorkingDirectory=%h/.local/share/drawers
+EnvironmentFile=%h/.local/share/drawers/host.env
+ExecStart=/usr/bin/python3 -I -B desktop.py
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

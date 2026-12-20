@@ -384,6 +384,19 @@ import UniformTypeIdentifiers
     }
 }
 let app = NSApplication.shared
+// Run a read-only connectivity check without taking the menu bar or hotkeys.
+if CommandLine.arguments.contains("--check-home") {
+    app.setActivationPolicy(.prohibited)
+    Task { @MainActor in
+        do {
+            let client=try BridgeClient()
+            let state=try await client.snapshot()
+            print("Connected · \(state.car.count) vehicle controls · \(state.source)")
+            exit(0)
+        } catch {print(error.localizedDescription);exit(1)}
+    }
+    app.run()
+}
 let delegate = MainActor.assumeIsolated { App() }
 app.setActivationPolicy(.accessory)
 app.delegate = delegate

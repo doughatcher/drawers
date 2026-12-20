@@ -8,6 +8,7 @@ import AppKit
     private let library: ShortcutLibrary
     private let surface = NSVisualEffectView()
     private let search = NSSearchField()
+    private let navigation=ControlNavigation()
     private var visible = false
     var isPresented: Bool { visible && chrome.selected == .shortcuts && chrome.hasContent }
     private var target: CGRect? { Layout.target(percentage:UserDefaults.standard.integer(forKey:"height")) }
@@ -23,7 +24,7 @@ import AppKit
         surface.layer?.cornerRadius = 15
         surface.layer?.cornerCurve = .continuous
         surface.layer?.masksToBounds = true
-        let view = NSHostingView(rootView:ShortcutShelf(library:library,search:search))
+        let view = NSHostingView(rootView:ControlStart(library:library,search:search,navigation:navigation))
         view.sizingOptions = []
         view.autoresizingMask = [.width,.height]
         surface.addSubview(view)
@@ -38,9 +39,11 @@ import AppKit
         guard let frame = target else { return }
         let enter = !switching && !isPresented
         visible = true
+        if enter || switching {navigation.library=false}
+        navigation.active=true
         surface.setFrameSize(frame.size)
         surface.layoutSubtreeIfNeeded()
-        chrome.show(frame,controls:nil,content:surface,focus:search,tab:.shortcuts)
+        chrome.show(frame,controls:nil,content:surface,focus:navigation.library ? search : surface,tab:.shortcuts)
         if enter { chrome.slideContent(opening:true) {} }
         Task { [library] in await library.refresh() }
     }
@@ -50,6 +53,7 @@ import AppKit
     }
     func putAway(keepChrome:Bool) {
         visible = false
+        navigation.active=false
         chrome.cancelSlide()
         if !keepChrome && chrome.selected == .shortcuts { chrome.hide() }
     }
@@ -355,7 +359,7 @@ struct ShortcutShelf: View {
 
 // An illustration only. Never infer the state of the vehicle from the
 // existence or exit status of an Apple shortcut.
-private struct TucsonBanner: View {
+struct TucsonBanner: View {
     let height: CGFloat
     private static let artwork: NSImage? = {
         guard let url = Bundle.main.url(forResource:"Tucson-Hampton-Grey",withExtension:"svg") else { return nil }

@@ -1,0 +1,1263 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		010321D678D296655978D005 /* HomeRemote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7822B24D6357B2FE4A3399F /* HomeRemote.swift */; };
+		014807CFAA144FCEB01F84E4 /* StartApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41451D848D3A09DD4FA3E186 /* StartApp.swift */; };
+		07B66BB5668F28CF3F8EC90B /* StartApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41451D848D3A09DD4FA3E186 /* StartApp.swift */; };
+		08D624991FF25225145A3EE4 /* HomeRemote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7822B24D6357B2FE4A3399F /* HomeRemote.swift */; };
+		0961CE9733725CE0F07FE032 /* Entrance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A0CEF6B27B5F2BBD5A732D /* Entrance.swift */; };
+		0BFB91538ACE10E1F06BBAFB /* tucson.png in Resources */ = {isa = PBXBuildFile; fileRef = EBE54654131420780159F74A /* tucson.png */; };
+		1863E7F11D3015ACB41ACF5A /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4ECD277C8B617F98AACD1DFD /* Icons.xcassets */; };
+		19D0E5BD29F55142D4401BB0 /* BridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F16F90E0CB3384D10BB06FE /* BridgeClient.swift */; };
+		1C232F84D065B92BFC095C10 /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11E3BCB0A5CF5FB9226E6CC /* Controls.swift */; };
+		1CDF0A5BE8971558608E0A79 /* game.png in Resources */ = {isa = PBXBuildFile; fileRef = 904E0A5E9565C5B737383946 /* game.png */; };
+		2D64350F72FC2F5380DFD0A0 /* ParkingTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913894B0CCF5208F52A37082 /* ParkingTicket.swift */; };
+		2E6FDA4379F6AFF025BEF9A9 /* living.png in Resources */ = {isa = PBXBuildFile; fileRef = 6FB018CD3F5C950C5C26A4AE /* living.png */; };
+		2EF344315A80970A105A2737 /* RemoteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33B707753317360EAF1E4225 /* RemoteTests.swift */; };
+		36A1545631595AAFA2BA8828 /* PocketDrawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7DD99E2969A8D0EA915D61 /* PocketDrawer.swift */; };
+		40BAA611FBDF13C52A43794D /* MobileEntrance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B04199AAD86B94CF066A8F7 /* MobileEntrance.swift */; };
+		42C2875683AC6CA74A3F5B78 /* ContentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FED3A7007025115B8E715ECD /* ContentProvider.swift */; };
+		4461559598E1A30FF4D154BB /* EntranceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C11508E4BE36428CAF572A /* EntranceModel.swift */; };
+		4A7053E0E4680D75A7350697 /* StartApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41451D848D3A09DD4FA3E186 /* StartApp.swift */; };
+		4E8A1305336006C184CEBB16 /* DrawerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC02FEE425348B20D9764AE /* DrawerIntents.swift */; };
+		5370C8374CBE725EE8417CF0 /* EntranceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C11508E4BE36428CAF572A /* EntranceModel.swift */; };
+		59443155ED29F072806B87DC /* HomeTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B3B07EBDC9CEC0835F04C1 /* HomeTrust.swift */; };
+		5C4F35F59687311A45C02EDC /* Signal.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61C6CD90FC98BD26E860025 /* Signal.swift */; };
+		5D0B3D780A34FCF3FFFA96A6 /* TVDrawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0840485CDD185B169E08925F /* TVDrawer.swift */; };
+		62C5F6D266D02839FC74A09F /* HomeTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B3B07EBDC9CEC0835F04C1 /* HomeTrust.swift */; };
+		6505BF15E03CBC91084D8A68 /* WatchPair.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AF98DCDCB9E30DA6B3E129 /* WatchPair.swift */; };
+		705F5ED97F0D18470ED56779 /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11E3BCB0A5CF5FB9226E6CC /* Controls.swift */; };
+		70EB2EB003A78A0623E5ED4D /* Art.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D4D258B3527E531E27650F52 /* Art.xcassets */; };
+		748939081682731F2AB4287A /* Parking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C72E945B5E45E77BBF1DF3 /* Parking.swift */; };
+		7C05C0FE0804F33F6097DFF5 /* Panels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBC6CDCDE9C8F2FCFBBCF54 /* Panels.swift */; };
+		7E48F4F536B87BAFDFAF89F2 /* Signal.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61C6CD90FC98BD26E860025 /* Signal.swift */; };
+		7E7DCB3C50A633432A994761 /* WatchDrawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79B494F9EE6A4D1DDA4A575F /* WatchDrawer.swift */; };
+		7F3CCD9301ADAA3955BF6967 /* ParkingTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913894B0CCF5208F52A37082 /* ParkingTicket.swift */; };
+		8DBFCFDE25567F1FB66A218C /* DrawersFace.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E3D1F5BDE0BBFB24E6D64C3C /* DrawersFace.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		90F8A45837C5315062EE6B22 /* DoorbellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E11B8C646824B0DC518C914 /* DoorbellView.swift */; };
+		92C531B9FF752A6472D3026D /* EntranceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C11508E4BE36428CAF572A /* EntranceModel.swift */; };
+		96955930EEEFF9B8B9CD7DD5 /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F9D4CF938C95FFB485F20AB0 /* Icons.xcassets */; };
+		A46C829E952A2F015F2A020F /* MusicSignal.swift in Sources */ = {isa = PBXBuildFile; fileRef = B36249C6F56D72E12601E852 /* MusicSignal.swift */; };
+		A51A0C1DEE79BF394E15FAC4 /* Art.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D4D258B3527E531E27650F52 /* Art.xcassets */; };
+		B5F43A4391BC7DC7E10E6871 /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D3BB46B039712F0118A11E12 /* Icons.xcassets */; };
+		B9678B303FF40B4908F3B6B6 /* WatchPair.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AF98DCDCB9E30DA6B3E129 /* WatchPair.swift */; };
+		BD628D1198B3BE97E14451BD /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23E2D4CB13EE9AF547A7032E /* GameView.swift */; };
+		BD681C7EFB9E529EA9313D45 /* ParkedController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F567FDBBD6AD60D79DE852FE /* ParkedController.swift */; };
+		C803A80498D2C29FC9B4FCED /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11E3BCB0A5CF5FB9226E6CC /* Controls.swift */; };
+		C8A4724AF6303A4F1CE3024D /* MobileEntrance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B04199AAD86B94CF066A8F7 /* MobileEntrance.swift */; };
+		CD647B01E2D591F56D4CEF5B /* WatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBF65715317829EC98C4DA6D /* WatchTests.swift */; };
+		CFDD76702974EA77939E1A50 /* DrawerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87F87C53E3D7931B603DAFA6 /* DrawerTests.swift */; };
+		D55276E27EAFA3493229934F /* DrawersShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9CDB885CA3AFD73144D091DC /* DrawersShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D68C95F6BC17B61D733AF712 /* DrawersFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = B44EB9BC7C603F022C6A1EEF /* DrawersFace.swift */; };
+		E54CCEEAE75FA2508FD04270 /* entrance.png in Resources */ = {isa = PBXBuildFile; fileRef = D50D3202F28B3C489E6AA9B6 /* entrance.png */; };
+		E85854CFD5CE1CE6F4F67A5D /* DrawersWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 1C51B724A9A57D77924A404F /* DrawersWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E8F8391A40B9EF5022B9E72C /* Parking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C72E945B5E45E77BBF1DF3 /* Parking.swift */; };
+		ED218217C1E3147CD26A01AD /* Art.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D4D258B3527E531E27650F52 /* Art.xcassets */; };
+		F54D931410F830CAA2617807 /* BridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F16F90E0CB3384D10BB06FE /* BridgeClient.swift */; };
+		F756A0D0CAF54CAC48E7C9E6 /* BridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F16F90E0CB3384D10BB06FE /* BridgeClient.swift */; };
+		FF095F2A923F50D03BA00FD1 /* HomeTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B3B07EBDC9CEC0835F04C1 /* HomeTrust.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0C56B7C2DA643A1004B68B99 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 26A306CBFDE8B0BD11772509 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FBCEA6AE95A3047333ABC5EE;
+			remoteInfo = DrawersWatch;
+		};
+		5561F5D2AA4359CB7CE46E87 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 26A306CBFDE8B0BD11772509 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5C7FEFF2281E5E317BAC5E51;
+			remoteInfo = DrawersTV;
+		};
+		637B1736BE3220BC2EA268B4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 26A306CBFDE8B0BD11772509 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FBCEA6AE95A3047333ABC5EE;
+			remoteInfo = DrawersWatch;
+		};
+		882ABFD9CD2D26D3BB8955F8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 26A306CBFDE8B0BD11772509 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 292608246BAC6C2B38418043;
+			remoteInfo = DrawersShelf;
+		};
+		CDFD4BC21C76260A507E9403 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 26A306CBFDE8B0BD11772509 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 62B1B82907C2FAB0989CD71F;
+			remoteInfo = Drawers;
+		};
+		F8B8550CC645B6FE7A6B253C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 26A306CBFDE8B0BD11772509 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0819E85AD647B79D4868EA3;
+			remoteInfo = DrawersFace;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C9219979B7C167E661DA241A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D55276E27EAFA3493229934F /* DrawersShelf.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E5A6C8E3600C12362997BD8B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				8DBFCFDE25567F1FB66A218C /* DrawersFace.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FE4C9BA9AAD4AA1C5FEC0089 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				E85854CFD5CE1CE6F4F67A5D /* DrawersWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0840485CDD185B169E08925F /* TVDrawer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVDrawer.swift; sourceTree = "<group>"; };
+		0AC02FEE425348B20D9764AE /* DrawerIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawerIntents.swift; sourceTree = "<group>"; };
+		1C51B724A9A57D77924A404F /* DrawersWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DrawersWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1DF9A50378F8E476F580C1F8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1E11B8C646824B0DC518C914 /* DoorbellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoorbellView.swift; sourceTree = "<group>"; };
+		1F16F90E0CB3384D10BB06FE /* BridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeClient.swift; sourceTree = "<group>"; };
+		23E2D4CB13EE9AF547A7032E /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		33B707753317360EAF1E4225 /* RemoteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTests.swift; sourceTree = "<group>"; };
+		3412F7CEB953D8140C470A03 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		41451D848D3A09DD4FA3E186 /* StartApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartApp.swift; sourceTree = "<group>"; };
+		427DD96802023698223640B1 /* DrawerUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DrawerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4CBC6CDCDE9C8F2FCFBBCF54 /* Panels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels.swift; sourceTree = "<group>"; };
+		4ECD277C8B617F98AACD1DFD /* Icons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Icons.xcassets; sourceTree = "<group>"; };
+		563DCCB91C932EE55F0AF881 /* Drawers.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Drawers.entitlements; sourceTree = "<group>"; };
+		6FB018CD3F5C950C5C26A4AE /* living.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = living.png; sourceTree = "<group>"; };
+		74C72E945B5E45E77BBF1DF3 /* Parking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parking.swift; sourceTree = "<group>"; };
+		79B494F9EE6A4D1DDA4A575F /* WatchDrawer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDrawer.swift; sourceTree = "<group>"; };
+		7B7DD99E2969A8D0EA915D61 /* PocketDrawer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketDrawer.swift; sourceTree = "<group>"; };
+		87F87C53E3D7931B603DAFA6 /* DrawerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawerTests.swift; sourceTree = "<group>"; };
+		8B04199AAD86B94CF066A8F7 /* MobileEntrance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileEntrance.swift; sourceTree = "<group>"; };
+		8B44825D6AF0D8FE441E3A35 /* DrawersWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DrawersWatch.entitlements; sourceTree = "<group>"; };
+		904E0A5E9565C5B737383946 /* game.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = game.png; sourceTree = "<group>"; };
+		913894B0CCF5208F52A37082 /* ParkingTicket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkingTicket.swift; sourceTree = "<group>"; };
+		9AF97760E24457BA4E5A85A8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9CDB885CA3AFD73144D091DC /* DrawersShelf.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DrawersShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0189A6C9E129B858F12B59D /* Drawers.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Drawers.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A61C6CD90FC98BD26E860025 /* Signal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Signal.swift; sourceTree = "<group>"; };
+		A7822B24D6357B2FE4A3399F /* HomeRemote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeRemote.swift; sourceTree = "<group>"; };
+		AC37443362286934CE503681 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		AC65295AE5DBB27CD058E534 /* DrawersFace.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DrawersFace.entitlements; sourceTree = "<group>"; };
+		AFCC767C0BED42A7D7361909 /* TVUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B36249C6F56D72E12601E852 /* MusicSignal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicSignal.swift; sourceTree = "<group>"; };
+		B3A0CEF6B27B5F2BBD5A732D /* Entrance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entrance.swift; sourceTree = "<group>"; };
+		B44EB9BC7C603F022C6A1EEF /* DrawersFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawersFace.swift; sourceTree = "<group>"; };
+		B73C3C908F356E59CE260D56 /* DrawersTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DrawersTV.entitlements; sourceTree = "<group>"; };
+		C1077015866992DF08905EBB /* WatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8AF98DCDCB9E30DA6B3E129 /* WatchPair.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPair.swift; sourceTree = "<group>"; };
+		D3693FA6FB9107BFEDABEFE4 /* DrawersTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DrawersTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3BB46B039712F0118A11E12 /* Icons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Icons.xcassets; sourceTree = "<group>"; };
+		D4D258B3527E531E27650F52 /* Art.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Art.xcassets; sourceTree = "<group>"; };
+		D50D3202F28B3C489E6AA9B6 /* entrance.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = entrance.png; sourceTree = "<group>"; };
+		D5B3B07EBDC9CEC0835F04C1 /* HomeTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTrust.swift; sourceTree = "<group>"; };
+		DBF65715317829EC98C4DA6D /* WatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTests.swift; sourceTree = "<group>"; };
+		E11E3BCB0A5CF5FB9226E6CC /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
+		E3D1F5BDE0BBFB24E6D64C3C /* DrawersFace.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DrawersFace.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EBE54654131420780159F74A /* tucson.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = tucson.png; sourceTree = "<group>"; };
+		F3C11508E4BE36428CAF572A /* EntranceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntranceModel.swift; sourceTree = "<group>"; };
+		F567FDBBD6AD60D79DE852FE /* ParkedController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkedController.swift; sourceTree = "<group>"; };
+		F9D4CF938C95FFB485F20AB0 /* Icons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Icons.xcassets; sourceTree = "<group>"; };
+		FD4283A200250186543979E3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		FED3A7007025115B8E715ECD /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0BF649245F7E7AB078B372B4 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D4D258B3527E531E27650F52 /* Art.xcassets */,
+				E11E3BCB0A5CF5FB9226E6CC /* Controls.swift */,
+				F3C11508E4BE36428CAF572A /* EntranceModel.swift */,
+				41451D848D3A09DD4FA3E186 /* StartApp.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		197B76452332EA3E4DF473D1 /* TV */ = {
+			isa = PBXGroup;
+			children = (
+				33B707753317360EAF1E4225 /* RemoteTests.swift */,
+			);
+			name = TV;
+			path = Tests/TV;
+			sourceTree = "<group>";
+		};
+		2123F86F09CA1242966E1786 = {
+			isa = PBXGroup;
+			children = (
+				48ADE62B0355D556B03ADC4A /* Face */,
+				E12DBBBFFA23D49286EF9C83 /* FaceState */,
+				5D3421A176D28D8B506A5674 /* Mobile */,
+				A1636B0911052F0B2DEE2F9F /* Phone */,
+				F6809E005CB7A920CC5FEFDA /* Phone */,
+				0BF649245F7E7AB078B372B4 /* Shared */,
+				DF501ACE2FB1487E8A545372 /* TopShelf */,
+				990DD9417DAF5F3D9AFE28BD /* TV */,
+				197B76452332EA3E4DF473D1 /* TV */,
+				E0531DBCD48F2B51D2AFF678 /* Watch */,
+				9FA17BB55C415D854D7E46E6 /* Watch */,
+				2FEE827B7FE2FBF9C43E2694 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2FEE827B7FE2FBF9C43E2694 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A0189A6C9E129B858F12B59D /* Drawers.app */,
+				E3D1F5BDE0BBFB24E6D64C3C /* DrawersFace.appex */,
+				9CDB885CA3AFD73144D091DC /* DrawersShelf.appex */,
+				D3693FA6FB9107BFEDABEFE4 /* DrawersTV.app */,
+				1C51B724A9A57D77924A404F /* DrawersWatch.app */,
+				427DD96802023698223640B1 /* DrawerUITests.xctest */,
+				AFCC767C0BED42A7D7361909 /* TVUITests.xctest */,
+				C1077015866992DF08905EBB /* WatchUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		48ADE62B0355D556B03ADC4A /* Face */ = {
+			isa = PBXGroup;
+			children = (
+				AC65295AE5DBB27CD058E534 /* DrawersFace.entitlements */,
+				B44EB9BC7C603F022C6A1EEF /* DrawersFace.swift */,
+				3412F7CEB953D8140C470A03 /* Info.plist */,
+			);
+			path = Face;
+			sourceTree = "<group>";
+		};
+		5D3421A176D28D8B506A5674 /* Mobile */ = {
+			isa = PBXGroup;
+			children = (
+				A7822B24D6357B2FE4A3399F /* HomeRemote.swift */,
+				8B04199AAD86B94CF066A8F7 /* MobileEntrance.swift */,
+				74C72E945B5E45E77BBF1DF3 /* Parking.swift */,
+				913894B0CCF5208F52A37082 /* ParkingTicket.swift */,
+				C8AF98DCDCB9E30DA6B3E129 /* WatchPair.swift */,
+			);
+			path = Mobile;
+			sourceTree = "<group>";
+		};
+		990DD9417DAF5F3D9AFE28BD /* TV */ = {
+			isa = PBXGroup;
+			children = (
+				1F16F90E0CB3384D10BB06FE /* BridgeClient.swift */,
+				1E11B8C646824B0DC518C914 /* DoorbellView.swift */,
+				B73C3C908F356E59CE260D56 /* DrawersTV.entitlements */,
+				B3A0CEF6B27B5F2BBD5A732D /* Entrance.swift */,
+				23E2D4CB13EE9AF547A7032E /* GameView.swift */,
+				D5B3B07EBDC9CEC0835F04C1 /* HomeTrust.swift */,
+				D3BB46B039712F0118A11E12 /* Icons.xcassets */,
+				9AF97760E24457BA4E5A85A8 /* Info.plist */,
+				0840485CDD185B169E08925F /* TVDrawer.swift */,
+			);
+			path = TV;
+			sourceTree = "<group>";
+		};
+		9FA17BB55C415D854D7E46E6 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				DBF65715317829EC98C4DA6D /* WatchTests.swift */,
+			);
+			name = Watch;
+			path = Tests/Watch;
+			sourceTree = "<group>";
+		};
+		A1636B0911052F0B2DEE2F9F /* Phone */ = {
+			isa = PBXGroup;
+			children = (
+				0AC02FEE425348B20D9764AE /* DrawerIntents.swift */,
+				563DCCB91C932EE55F0AF881 /* Drawers.entitlements */,
+				F9D4CF938C95FFB485F20AB0 /* Icons.xcassets */,
+				AC37443362286934CE503681 /* Info.plist */,
+				B36249C6F56D72E12601E852 /* MusicSignal.swift */,
+				4CBC6CDCDE9C8F2FCFBBCF54 /* Panels.swift */,
+				7B7DD99E2969A8D0EA915D61 /* PocketDrawer.swift */,
+			);
+			path = Phone;
+			sourceTree = "<group>";
+		};
+		DF501ACE2FB1487E8A545372 /* TopShelf */ = {
+			isa = PBXGroup;
+			children = (
+				FED3A7007025115B8E715ECD /* ContentProvider.swift */,
+				D50D3202F28B3C489E6AA9B6 /* entrance.png */,
+				904E0A5E9565C5B737383946 /* game.png */,
+				1DF9A50378F8E476F580C1F8 /* Info.plist */,
+				6FB018CD3F5C950C5C26A4AE /* living.png */,
+				EBE54654131420780159F74A /* tucson.png */,
+			);
+			path = TopShelf;
+			sourceTree = "<group>";
+		};
+		E0531DBCD48F2B51D2AFF678 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				8B44825D6AF0D8FE441E3A35 /* DrawersWatch.entitlements */,
+				4ECD277C8B617F98AACD1DFD /* Icons.xcassets */,
+				FD4283A200250186543979E3 /* Info.plist */,
+				F567FDBBD6AD60D79DE852FE /* ParkedController.swift */,
+				79B494F9EE6A4D1DDA4A575F /* WatchDrawer.swift */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		E12DBBBFFA23D49286EF9C83 /* FaceState */ = {
+			isa = PBXGroup;
+			children = (
+				A61C6CD90FC98BD26E860025 /* Signal.swift */,
+			);
+			path = FaceState;
+			sourceTree = "<group>";
+		};
+		F6809E005CB7A920CC5FEFDA /* Phone */ = {
+			isa = PBXGroup;
+			children = (
+				87F87C53E3D7931B603DAFA6 /* DrawerTests.swift */,
+			);
+			name = Phone;
+			path = Tests/Phone;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		043707AF21B794737BA38676 /* DrawerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 57B594C60FF4C3EF7B8F8814 /* Build configuration list for PBXNativeTarget "DrawerUITests" */;
+			buildPhases = (
+				DC5F2ED58F9386BE40A37CFE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BF5316A817422BD28B3F2155 /* PBXTargetDependency */,
+			);
+			name = DrawerUITests;
+			packageProductDependencies = (
+			);
+			productName = DrawerUITests;
+			productReference = 427DD96802023698223640B1 /* DrawerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		292608246BAC6C2B38418043 /* DrawersShelf */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D518854C585FD252F8AEC2D6 /* Build configuration list for PBXNativeTarget "DrawersShelf" */;
+			buildPhases = (
+				EE90038485DB8C348428A15B /* Sources */,
+				BCDAD998227CF1D2DD9B63E4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DrawersShelf;
+			packageProductDependencies = (
+			);
+			productName = DrawersShelf;
+			productReference = 9CDB885CA3AFD73144D091DC /* DrawersShelf.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		35F11BD8F48AF4FD4270A5EA /* WatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C2BE335A4D93C5BBDBCF04D4 /* Build configuration list for PBXNativeTarget "WatchUITests" */;
+			buildPhases = (
+				150C09D6A7CB5F4CBA4BB935 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B83839FE044B24BC244AC31D /* PBXTargetDependency */,
+			);
+			name = WatchUITests;
+			packageProductDependencies = (
+			);
+			productName = WatchUITests;
+			productReference = C1077015866992DF08905EBB /* WatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5C7FEFF2281E5E317BAC5E51 /* DrawersTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1DFD5054CD5319A5F3DD63F4 /* Build configuration list for PBXNativeTarget "DrawersTV" */;
+			buildPhases = (
+				6378449B9AE7F9EADC7C95F1 /* Sources */,
+				EF829432D8280AF62F442A33 /* Resources */,
+				C9219979B7C167E661DA241A /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				59FF63E957991F194CD9647A /* PBXTargetDependency */,
+			);
+			name = DrawersTV;
+			packageProductDependencies = (
+			);
+			productName = DrawersTV;
+			productReference = D3693FA6FB9107BFEDABEFE4 /* DrawersTV.app */;
+			productType = "com.apple.product-type.application";
+		};
+		62B1B82907C2FAB0989CD71F /* Drawers */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CAD52F8C68BB1D7B303FDB4F /* Build configuration list for PBXNativeTarget "Drawers" */;
+			buildPhases = (
+				1AE1C0685192EF90E3BCF68A /* Sources */,
+				94D523DD7AF971D4C54D8399 /* Resources */,
+				FE4C9BA9AAD4AA1C5FEC0089 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				165B9E7A0A79DCDF0612E45E /* PBXTargetDependency */,
+			);
+			name = Drawers;
+			packageProductDependencies = (
+			);
+			productName = Drawers;
+			productReference = A0189A6C9E129B858F12B59D /* Drawers.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6D3D7F61AE7EC3B70DCD7A17 /* TVUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9AD0099FEF40F49A60109909 /* Build configuration list for PBXNativeTarget "TVUITests" */;
+			buildPhases = (
+				E2528FDEDB438A34E8EEA59A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FC9CBF3631CF4E501B5B81E0 /* PBXTargetDependency */,
+			);
+			name = TVUITests;
+			packageProductDependencies = (
+			);
+			productName = TVUITests;
+			productReference = AFCC767C0BED42A7D7361909 /* TVUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C0819E85AD647B79D4868EA3 /* DrawersFace */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0BB5DFFAF0AE9BF2A3F87C32 /* Build configuration list for PBXNativeTarget "DrawersFace" */;
+			buildPhases = (
+				1C279FB429EC167B5DE42994 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DrawersFace;
+			packageProductDependencies = (
+			);
+			productName = DrawersFace;
+			productReference = E3D1F5BDE0BBFB24E6D64C3C /* DrawersFace.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		FBCEA6AE95A3047333ABC5EE /* DrawersWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 974060F3E0DCF8B2BC287580 /* Build configuration list for PBXNativeTarget "DrawersWatch" */;
+			buildPhases = (
+				9E5B4FCD3F1235AAA44857A6 /* Sources */,
+				F6F316E2A831AD9616B5EDE4 /* Resources */,
+				E5A6C8E3600C12362997BD8B /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				89413EC2BDAC4A716AF47048 /* PBXTargetDependency */,
+			);
+			name = DrawersWatch;
+			packageProductDependencies = (
+			);
+			productName = DrawersWatch;
+			productReference = 1C51B724A9A57D77924A404F /* DrawersWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		26A306CBFDE8B0BD11772509 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					043707AF21B794737BA38676 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 62B1B82907C2FAB0989CD71F;
+					};
+					292608246BAC6C2B38418043 = {
+						ProvisioningStyle = Automatic;
+					};
+					35F11BD8F48AF4FD4270A5EA = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = FBCEA6AE95A3047333ABC5EE;
+					};
+					5C7FEFF2281E5E317BAC5E51 = {
+						ProvisioningStyle = Automatic;
+					};
+					62B1B82907C2FAB0989CD71F = {
+						ProvisioningStyle = Automatic;
+					};
+					6D3D7F61AE7EC3B70DCD7A17 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 5C7FEFF2281E5E317BAC5E51;
+					};
+					C0819E85AD647B79D4868EA3 = {
+						ProvisioningStyle = Automatic;
+					};
+					FBCEA6AE95A3047333ABC5EE = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9695175973A3CFFE58F4C934 /* Build configuration list for PBXProject "StartDrawer" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 2123F86F09CA1242966E1786;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2FEE827B7FE2FBF9C43E2694 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				62B1B82907C2FAB0989CD71F /* Drawers */,
+				FBCEA6AE95A3047333ABC5EE /* DrawersWatch */,
+				C0819E85AD647B79D4868EA3 /* DrawersFace */,
+				5C7FEFF2281E5E317BAC5E51 /* DrawersTV */,
+				292608246BAC6C2B38418043 /* DrawersShelf */,
+				35F11BD8F48AF4FD4270A5EA /* WatchUITests */,
+				043707AF21B794737BA38676 /* DrawerUITests */,
+				6D3D7F61AE7EC3B70DCD7A17 /* TVUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		94D523DD7AF971D4C54D8399 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A51A0C1DEE79BF394E15FAC4 /* Art.xcassets in Resources */,
+				96955930EEEFF9B8B9CD7DD5 /* Icons.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BCDAD998227CF1D2DD9B63E4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E54CCEEAE75FA2508FD04270 /* entrance.png in Resources */,
+				1CDF0A5BE8971558608E0A79 /* game.png in Resources */,
+				2E6FDA4379F6AFF025BEF9A9 /* living.png in Resources */,
+				0BFB91538ACE10E1F06BBAFB /* tucson.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF829432D8280AF62F442A33 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70EB2EB003A78A0623E5ED4D /* Art.xcassets in Resources */,
+				B5F43A4391BC7DC7E10E6871 /* Icons.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F6F316E2A831AD9616B5EDE4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED218217C1E3147CD26A01AD /* Art.xcassets in Resources */,
+				1863E7F11D3015ACB41ACF5A /* Icons.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		150C09D6A7CB5F4CBA4BB935 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CD647B01E2D591F56D4CEF5B /* WatchTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1AE1C0685192EF90E3BCF68A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F54D931410F830CAA2617807 /* BridgeClient.swift in Sources */,
+				705F5ED97F0D18470ED56779 /* Controls.swift in Sources */,
+				4E8A1305336006C184CEBB16 /* DrawerIntents.swift in Sources */,
+				4461559598E1A30FF4D154BB /* EntranceModel.swift in Sources */,
+				010321D678D296655978D005 /* HomeRemote.swift in Sources */,
+				FF095F2A923F50D03BA00FD1 /* HomeTrust.swift in Sources */,
+				40BAA611FBDF13C52A43794D /* MobileEntrance.swift in Sources */,
+				A46C829E952A2F015F2A020F /* MusicSignal.swift in Sources */,
+				7C05C0FE0804F33F6097DFF5 /* Panels.swift in Sources */,
+				E8F8391A40B9EF5022B9E72C /* Parking.swift in Sources */,
+				7F3CCD9301ADAA3955BF6967 /* ParkingTicket.swift in Sources */,
+				36A1545631595AAFA2BA8828 /* PocketDrawer.swift in Sources */,
+				4A7053E0E4680D75A7350697 /* StartApp.swift in Sources */,
+				6505BF15E03CBC91084D8A68 /* WatchPair.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1C279FB429EC167B5DE42994 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D68C95F6BC17B61D733AF712 /* DrawersFace.swift in Sources */,
+				5C4F35F59687311A45C02EDC /* Signal.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6378449B9AE7F9EADC7C95F1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F756A0D0CAF54CAC48E7C9E6 /* BridgeClient.swift in Sources */,
+				C803A80498D2C29FC9B4FCED /* Controls.swift in Sources */,
+				90F8A45837C5315062EE6B22 /* DoorbellView.swift in Sources */,
+				0961CE9733725CE0F07FE032 /* Entrance.swift in Sources */,
+				5370C8374CBE725EE8417CF0 /* EntranceModel.swift in Sources */,
+				BD628D1198B3BE97E14451BD /* GameView.swift in Sources */,
+				59443155ED29F072806B87DC /* HomeTrust.swift in Sources */,
+				014807CFAA144FCEB01F84E4 /* StartApp.swift in Sources */,
+				5D0B3D780A34FCF3FFFA96A6 /* TVDrawer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9E5B4FCD3F1235AAA44857A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				19D0E5BD29F55142D4401BB0 /* BridgeClient.swift in Sources */,
+				1C232F84D065B92BFC095C10 /* Controls.swift in Sources */,
+				92C531B9FF752A6472D3026D /* EntranceModel.swift in Sources */,
+				08D624991FF25225145A3EE4 /* HomeRemote.swift in Sources */,
+				62C5F6D266D02839FC74A09F /* HomeTrust.swift in Sources */,
+				C8A4724AF6303A4F1CE3024D /* MobileEntrance.swift in Sources */,
+				BD681C7EFB9E529EA9313D45 /* ParkedController.swift in Sources */,
+				748939081682731F2AB4287A /* Parking.swift in Sources */,
+				2D64350F72FC2F5380DFD0A0 /* ParkingTicket.swift in Sources */,
+				7E48F4F536B87BAFDFAF89F2 /* Signal.swift in Sources */,
+				07B66BB5668F28CF3F8EC90B /* StartApp.swift in Sources */,
+				7E7DCB3C50A633432A994761 /* WatchDrawer.swift in Sources */,
+				B9678B303FF40B4908F3B6B6 /* WatchPair.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC5F2ED58F9386BE40A37CFE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CFDD76702974EA77939E1A50 /* DrawerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2528FDEDB438A34E8EEA59A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2EF344315A80970A105A2737 /* RemoteTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE90038485DB8C348428A15B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				42C2875683AC6CA74A3F5B78 /* ContentProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		165B9E7A0A79DCDF0612E45E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FBCEA6AE95A3047333ABC5EE /* DrawersWatch */;
+			targetProxy = 637B1736BE3220BC2EA268B4 /* PBXContainerItemProxy */;
+		};
+		59FF63E957991F194CD9647A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 292608246BAC6C2B38418043 /* DrawersShelf */;
+			targetProxy = 882ABFD9CD2D26D3BB8955F8 /* PBXContainerItemProxy */;
+		};
+		89413EC2BDAC4A716AF47048 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0819E85AD647B79D4868EA3 /* DrawersFace */;
+			targetProxy = F8B8550CC645B6FE7A6B253C /* PBXContainerItemProxy */;
+		};
+		B83839FE044B24BC244AC31D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FBCEA6AE95A3047333ABC5EE /* DrawersWatch */;
+			targetProxy = 0C56B7C2DA643A1004B68B99 /* PBXContainerItemProxy */;
+		};
+		BF5316A817422BD28B3F2155 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 62B1B82907C2FAB0989CD71F /* Drawers */;
+			targetProxy = CDFD4BC21C76260A507E9403 /* PBXContainerItemProxy */;
+		};
+		FC9CBF3631CF4E501B5B81E0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5C7FEFF2281E5E317BAC5E51 /* DrawersTV */;
+			targetProxy = 5561F5D2AA4359CB7CE46E87 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		157F4927621EE821F5BD32DC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.tv.uitests;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = DrawersTV;
+			};
+			name = Release;
+		};
+		3108C4C8070231FDAC2B88D9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = WatchIcon;
+				CODE_SIGN_ENTITLEMENTS = Watch/DrawersWatch.entitlements;
+				CURRENT_PROJECT_VERSION = 9;
+				INFOPLIST_FILE = Watch/Info.plist;
+				MARKETING_VERSION = 0.6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		4584CAA4E825BA49CABABFBB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.tv.uitests;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = DrawersTV;
+			};
+			name = Debug;
+		};
+		4F1B89345AC01523DB9E3AB2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Drawers;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		56FBD98816C31BE1D684B4B8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = TVIcon;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_ENTITLEMENTS = TV/DrawersTV.entitlements;
+				CURRENT_PROJECT_VERSION = 4;
+				INFOPLIST_FILE = TV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.tv;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		646B6CE02996145F49BFFA55 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.watch.uitests;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = DrawersWatch;
+			};
+			name = Release;
+		};
+		73759267075CBEBC0E15D1ED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.watch.uitests;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = DrawersWatch;
+			};
+			name = Debug;
+		};
+		7520C31CCE22B9186C2F5C1D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Face/DrawersFace.entitlements;
+				CURRENT_PROJECT_VERSION = 9;
+				INFOPLIST_FILE = Face/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.watchkitapp.face;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		7EE0B169F03525A1D088044E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Face/DrawersFace.entitlements;
+				CURRENT_PROJECT_VERSION = 9;
+				INFOPLIST_FILE = Face/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.watchkitapp.face;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		82C47694F7A13AE6E5560A7A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Drawers;
+			};
+			name = Release;
+		};
+		AAAE6BB77A3803263DBD053E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				INFOPLIST_FILE = TopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.tv.shelf;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		B7F812823030B59F8545EEC9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Phone/Drawers.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 9;
+				INFOPLIST_FILE = Phone/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BDF4CAA73AC843E6BA900B9C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Drawers;
+			};
+			name = Debug;
+		};
+		CE0C2AD1795C0035A1DDF3B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Phone/Drawers.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 9;
+				INFOPLIST_FILE = Phone/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D5A936BA91EF536CA21427CF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = TVIcon;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_ENTITLEMENTS = TV/DrawersTV.entitlements;
+				CURRENT_PROJECT_VERSION = 4;
+				INFOPLIST_FILE = TV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.tv;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		D8DA5E78005C80014732EB6E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				INFOPLIST_FILE = TopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.tv.shelf;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		E12F33670AE04B022D623A16 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = WatchIcon;
+				CODE_SIGN_ENTITLEMENTS = Watch/DrawersWatch.entitlements;
+				CURRENT_PROJECT_VERSION = 9;
+				INFOPLIST_FILE = Watch/Info.plist;
+				MARKETING_VERSION = 0.6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = ltd.hatcher.drawers.start.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		FD4975ACBBA65C6C7A3F755C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Drawers;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0BB5DFFAF0AE9BF2A3F87C32 /* Build configuration list for PBXNativeTarget "DrawersFace" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7EE0B169F03525A1D088044E /* Debug */,
+				7520C31CCE22B9186C2F5C1D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1DFD5054CD5319A5F3DD63F4 /* Build configuration list for PBXNativeTarget "DrawersTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56FBD98816C31BE1D684B4B8 /* Debug */,
+				D5A936BA91EF536CA21427CF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		57B594C60FF4C3EF7B8F8814 /* Build configuration list for PBXNativeTarget "DrawerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BDF4CAA73AC843E6BA900B9C /* Debug */,
+				82C47694F7A13AE6E5560A7A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9695175973A3CFFE58F4C934 /* Build configuration list for PBXProject "StartDrawer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F1B89345AC01523DB9E3AB2 /* Debug */,
+				FD4975ACBBA65C6C7A3F755C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		974060F3E0DCF8B2BC287580 /* Build configuration list for PBXNativeTarget "DrawersWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3108C4C8070231FDAC2B88D9 /* Debug */,
+				E12F33670AE04B022D623A16 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9AD0099FEF40F49A60109909 /* Build configuration list for PBXNativeTarget "TVUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4584CAA4E825BA49CABABFBB /* Debug */,
+				157F4927621EE821F5BD32DC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C2BE335A4D93C5BBDBCF04D4 /* Build configuration list for PBXNativeTarget "WatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				73759267075CBEBC0E15D1ED /* Debug */,
+				646B6CE02996145F49BFFA55 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CAD52F8C68BB1D7B303FDB4F /* Build configuration list for PBXNativeTarget "Drawers" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE0C2AD1795C0035A1DDF3B9 /* Debug */,
+				B7F812823030B59F8545EEC9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D518854C585FD252F8AEC2D6 /* Build configuration list for PBXNativeTarget "DrawersShelf" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D8DA5E78005C80014732EB6E /* Debug */,
+				AAAE6BB77A3803263DBD053E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 26A306CBFDE8B0BD11772509 /* Project object */;
+}

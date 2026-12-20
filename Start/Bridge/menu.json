@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "title": "Drawers",
+  "car": ["warm", "cool", "stop", "lock"],
+  "groups": [
+    {"title": "Living Room", "items": ["steam", "nintendo", "tvOff"]},
+    {"title": "Together", "items": ["game", "refresh"]}
+  ]
+}
