@@ -36,22 +36,46 @@ struct WindowPairing {
         !visible.isEmpty && frame.insetBy(dx:-1,dy:-1).contains(visible)
     }
 
+    // Use geometry only. The app may have status items, child panels and
+    // off-Space windows even when it has no regular window on this desktop.
+    static func frames(of app:NSRunningApplication) -> [CGRect] {
+        let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly,.excludeDesktopElements],
+                                              kCGNullWindowID) as? [[String:Any]] ?? []
+        return info.compactMap { entry in
+            guard entry[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier,
+                  entry[kCGWindowLayer as String] as? Int == 0,
+                  let bounds = entry[kCGWindowBounds as String] as? [String:Any],
+                  let rect = CGRect(dictionaryRepresentation:bounds as CFDictionary),
+                  rect.width >= 100, rect.height >= 80 else { return nil }
+            return rect
+        }
+    }
+
+    static func desktop(for target:CGRect) -> CGRect? {
+        guard let top = NSScreen.screens.first?.frame.maxY,
+              let screen = Layout.screen(for:target) else { return nil }
+        return Layout.cocoa(screen.visibleFrame,top:top)
+    }
+
     // Borderless games don't always advertise AppKit's fullScreen flag.
-    // Look only at the outgoing app's on-screen window geometry. No imagery,
-    // titles or Accessibility access to the game are needed.
     static func leavingFullScreen(_ app:NSRunningApplication?, target:CGRect) -> Bool {
         if NSApp.currentSystemPresentationOptions.contains(.fullScreen) { return true }
-        guard let app, let top = NSScreen.screens.first?.frame.maxY,
-              let screen = Layout.screen(for:target),
-              let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly,.excludeDesktopElements],
-                                                     kCGNullWindowID) as? [[String:Any]] else { return false }
-        let visible = Layout.cocoa(screen.visibleFrame,top:top)
-        return info.contains { entry in
-            guard entry[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier,
-                  let bounds = entry[kCGWindowBounds as String] as? [String:Any],
-                  let rect = CGRect(dictionaryRepresentation:bounds as CFDictionary) else { return false }
-            return coversDisplay(rect,visible:visible)
-        }
+        guard let app, let visible = desktop(for:target) else { return false }
+        return frames(of:app).contains { coversDisplay($0,visible:visible) }
+    }
+
+    enum Destination { case unchanged, previous, desktop }
+
+    static func destination(ownsFocus:Bool, fromFullScreen:Bool, windows:[CGRect], visible:CGRect?) -> Destination {
+        guard ownsFocus else { return .unchanged }
+        guard !fromFullScreen, let visible, !visible.isEmpty,
+              windows.contains(where:{ visible.contains(CGPoint(x:$0.midX,y:$0.midY)) }),
+              !windows.contains(where:{ coversDisplay($0,visible:visible) }) else { return .desktop }
+        return .previous
+    }
+
+    static func needsUnhide(active:Bool, hidden:Bool, frame:CGRect, windows:[CGRect]) -> Bool {
+        active && hidden && windows.contains { Layout.same($0,frame) }
     }
 }
 

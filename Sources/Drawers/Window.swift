@@ -129,6 +129,7 @@ final class WindowDrawer {
     private var focusEpoch = 0
     private var resumeAfterFullScreen = false
     private var openedFromFullScreen = false
+    private var repairEpoch = 0
     private var lastSpaceChange: TimeInterval = -.infinity
     private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
     private var opening = false
@@ -143,23 +144,29 @@ final class WindowDrawer {
     }
     private var target: CGRect? { Layout.target(percentage: preferences.integer(forKey: "height")) }
 
-    func toggle(terminal: Bool = false, showOnly: Bool = false, switching: Bool = false) {
-        changingTabs = switching
+    private func cancelOpening() {
         generation += 1
         reveal.cancel()
+        opening = false
+        if let s = current {
+            stopTracking()
+            if s.app.isHidden { parked = s }
+            else if !s.app.isTerminated && !s.window.flag("AXFullScreen") { s.window.place(s.original) }
+            current = nil
+            chrome.hide()
+        }
+    }
+
+    func toggle(terminal: Bool = false, showOnly: Bool = false, switching: Bool = false) {
+        changingTabs = switching
         if opening && !showOnly && !terminal {
-            opening = false
-            if let s = current {
-                stopTracking()
-                if s.app.isHidden { parked = s }
-                else if !s.app.isTerminated && !s.window.flag("AXFullScreen") { s.window.place(s.original) }
-                current = nil
-                chrome.hide()
-            }
+            cancelOpening()
             return
         }
+        generation += 1
+        reveal.cancel()
         opening = false
-        if let s = current, s.valid, s.focused, !terminal, !showOnly, !hiding {
+        if let s = current, !s.app.isHidden, s.valid, s.focused, !terminal, !showOnly, !hiding {
             hide(manual: true)
             return
         }
@@ -248,9 +255,16 @@ final class WindowDrawer {
         } else if !wasShown { openedFromFullScreen = false }
         let present = { [weak self] in
             guard let self, token == self.generation else { return }
+            if self.opening, let active = NSWorkspace.shared.frontmostApplication,
+               active != s.app, active != previousApp, active != NSRunningApplication.current {
+                self.cancelOpening()
+                return
+            }
             self.opening = false
             if !canMoveOffstage { window.fitDrawer(frame) }
-            if s.app.isHidden { root.write("AXHidden",kCFBooleanFalse) }
+            if s.app.isHidden {
+                if !root.write("AXHidden",kCFBooleanFalse) { s.app.unhide() }
+            }
             if !s.app.isActive {
                 root.write("AXFrontmost",kCFBooleanTrue)
                 s.app.activate(options:[])
@@ -261,11 +275,13 @@ final class WindowDrawer {
             self.settle()
             guard self.current != nil, self.generation == token else { return }
             self.track(s)
+            self.checkHiddenActivation()
             if !s.app.isActive { self.scheduleDismissal(for:s) }
             // AppKit can finish unhiding a window a run-loop turn after AXHidden
             // succeeds. Reassert focus only if the previous app is still in front.
+            let space = self.lastSpaceChange
             DispatchQueue.main.asyncAfter(deadline:.now()+0.04) { [weak self] in
-                guard let self, self.generation == token, !s.app.isActive,
+                guard let self, self.generation == token, self.lastSpaceChange == space, !s.app.isActive,
                       NSWorkspace.shared.frontmostApplication == previousApp || NSApp.isActive else { return }
                 root.write("AXFrontmost",kCFBooleanTrue)
                 window.write("AXMain",kCFBooleanTrue)
@@ -283,9 +299,9 @@ final class WindowDrawer {
         }
         let actual = canMoveOffstage ? window.rect ?? frame : frame
         let image = slide.take(for:s,frame:actual)
-        if animate && !wasShown && !changingTabs && (!openedFromFullScreen || image != nil) {
+        if animate && !wasShown && !changingTabs && !openedFromFullScreen {
             opening = true
-            reveal.run(frame:actual,opening:true,primary:chrome.primary,image:image,swap:present)
+            reveal.run(frame:actual,opening:true,primary:chrome.primary,image:image,tint:chrome.tint,swap:present)
         } else { present() }
     }
 
@@ -376,22 +392,87 @@ final class WindowDrawer {
 
     func spaceChanged() {
         lastSpaceChange = now
-        guard let s = current, !opening, !hiding else { return }
+        // Even a finished dismissal can still have a compositor layer on
+        // the old Space. Never carry a still or a late activation across it.
+        if opening {
+            if let s = current, s.app.isActive && !s.app.isHidden {
+                generation += 1
+                opening = false
+                track(s)
+            } else {
+                cancelOpening()
+                slide.discard()
+                return
+            }
+        }
         reveal.cancel()
+        if hiding {
+            generation += 1
+            slide.discard()
+            hiding = false
+            hide(manual:false)
+            return
+        }
+        slide.discard()
+        checkHiddenActivation()
+        guard let s = current else { return }
         settle()
         if !s.app.isActive { scheduleDismissal(for:s) }
     }
 
+    // On a swipe back from a full-screen game, macOS can activate the
+    // application and put its surface onscreen but still report it hidden.
+    // Let regular unhide notifications win first. Never wake a background
+    // app or an unmatched window, or activate anything in a later Space.
+    private func checkHiddenActivation() {
+        repairEpoch += 1
+        guard !hiding, !opening, let s = current ?? parked, s.app.isActive, s.app.isHidden else { return }
+        let epoch = repairEpoch, token = generation
+        for delay in [0.12,0.36] {
+            DispatchQueue.main.asyncAfter(deadline:.now()+delay) { [weak self] in
+                guard let self, self.repairEpoch == epoch, self.generation == token,
+                      !self.opening, !self.hiding, let live = self.current ?? self.parked,
+                      CFEqual(live.window,s.window), s.app.isActive, s.app.isHidden,
+                      let frame = s.window.rect, !s.window.flag("AXFullScreen"), !s.window.flag("AXMinimized"),
+                      WindowPairing.needsUnhide(active:s.app.isActive,hidden:s.app.isHidden,
+                          frame:frame,windows:WindowPairing.frames(of:s.app)) else { return }
+                if delay > 0.2 || !s.app.unhide() { s.root.write("AXHidden",kCFBooleanFalse) }
+            }
+        }
+    }
+
     func focusChanged() {
         focusEpoch += 1
+        checkHiddenActivation()
         if current == nil, let parked, parked.app.isActive, !parked.app.isHidden {
             externalUnhide(parked.app,selected:true)
             return
         }
         guard let s = current, !opening, !hiding else { return }
         if s.app.isActive { settle(); return }
+        reveal.cancel()
         reconcile()
         scheduleDismissal(for:s)
+    }
+
+    // Hand off *before* hiding a foreground app, or macOS may select the
+    // previous full-screen Space on its own. Finder already owns the desktop.
+    // Activating it does not require opening a new Finder window.
+    private func returnFocus(_ s:Session, frame:CGRect) {
+        guard s.app.isActive, !s.app.isHidden, NSWorkspace.shared.frontmostApplication == s.app else { return }
+        let previous = s.returnTo.flatMap { app in
+            app != s.app && app != NSRunningApplication.current && !app.isTerminated && !app.isHidden ? app : nil
+        }
+        let windows = openedFromFullScreen ? [] : previous.map(WindowPairing.frames(of:)) ?? []
+        let action = WindowPairing.destination(ownsFocus:s.app.isActive,fromFullScreen:openedFromFullScreen,
+                                               windows:windows,visible:WindowPairing.desktop(for:frame))
+        switch action {
+        case .unchanged: return
+        case .previous: previous?.activate(options:[])
+        case .desktop:
+            if let finder = NSRunningApplication.runningApplications(withBundleIdentifier:"com.apple.finder").first,
+               finder != s.app { finder.activate(options:[]) }
+        }
     }
 
     private func scheduleDismissal(for s:Session) {
@@ -423,23 +504,21 @@ final class WindowDrawer {
             if !keepChrome { self.chrome.hide() }
             self.current = nil
             self.hiding = false
+            if manual || keepChrome { self.returnFocus(s,frame:rect ?? s.original) }
             // Keep the last full-size frame while hidden. Neither the Dock nor
             // the app's text layout participates in subsequent transitions.
             if !s.app.isHidden && !s.window.flag("AXMinimized") {
                 if !s.root.write("AXHidden",kCFBooleanTrue) { s.app.hide() }
             }
             self.parked = s
-            self.resumeAfterFullScreen = !keepChrome && (manual ? self.openedFromFullScreen :
-                WindowPairing.leavingFullScreen(NSWorkspace.shared.frontmostApplication,target:rect ?? s.original))
-            if manual, let other = s.returnTo, !other.isTerminated, !other.isHidden, !other.isActive {
-                other.activate(options:[])
-            }
+            self.resumeAfterFullScreen = !keepChrome && !manual &&
+                WindowPairing.leavingFullScreen(NSWorkspace.shared.frontmostApplication,target:rect ?? s.original)
         }
         guard manual && animate, let rect else { dismiss(); return }
         slide.prepare(s,frame:rect,cover:chrome.visibleCover(in:rect)) { [weak self] image in
             guard let self, self.generation == token else { return }
-            guard s.app.isActive, !self.openedFromFullScreen || image != nil else { dismiss(); return }
-            self.reveal.run(frame:rect,opening:false,primary:self.chrome.primary,image:image,swap:dismiss)
+            guard s.app.isActive else { dismiss(); return }
+            self.reveal.run(frame:rect,opening:false,primary:self.chrome.primary,image:image,tint:self.chrome.tint,swap:dismiss)
         }
     }
 
@@ -479,7 +558,7 @@ final class WindowDrawer {
         guard let s = parked, s.app == app, current == nil, !app.isHidden else { return }
         parked = nil
         discardImage()
-        if selected && (resumeAfterFullScreen || now-lastSpaceChange < 0.75) && !s.window.flag("AXFullScreen") {
+        if selected && resumeAfterFullScreen && !s.window.flag("AXFullScreen") {
             // Command-Tab out of a full-screen app can unhide the parked
             // window before AX reports focus. Rejoin it without stealing focus.
             generation += 1

@@ -97,3 +97,33 @@ final class SlideTests: XCTestCase {
         XCTAssertEqual(CodexSlide.lifetime,120)
     }
 }
+
+final class DesktopFocusTests: XCTestCase {
+    let desktop = CGRect(x:0,y:33,width:1512,height:949)
+    let normal = CGRect(x:26,y:38,width:1460,height:707)
+    func testGameNeverReactivatedEvenIfItsWindowHasMoved() {
+        for windows in [[],[desktop],[normal]] {
+            XCTAssertEqual(WindowPairing.destination(ownsFocus:true,fromFullScreen:true,windows:windows,visible:desktop),.desktop)
+        }
+    }
+    func testPreviousAppOnAnotherSpaceOrDisplayCannotPullFocus() {
+        for windows in [[],[normal.offsetBy(dx:1512,dy:0)],[desktop,normal]] {
+            XCTAssertEqual(WindowPairing.destination(ownsFocus:true,fromFullScreen:false,windows:windows,visible:desktop),.desktop)
+        }
+    }
+    func testWindowOnSameDesktopGetsFocusBack() {
+        XCTAssertEqual(WindowPairing.destination(ownsFocus:true,fromFullScreen:false,windows:[normal],visible:desktop),.previous)
+    }
+    func testNeverOverrideAnAppChosenDuringDismissal() {
+        for full in [true,false] {
+            XCTAssertEqual(WindowPairing.destination(ownsFocus:false,fromFullScreen:full,windows:[normal],visible:desktop),.unchanged)
+        }
+    }
+    func testFrozenSurfaceRepairRequiresActiveHiddenAndMatchingWindow() {
+        XCTAssertTrue(WindowPairing.needsUnhide(active:true,hidden:true,frame:normal,windows:[normal]))
+        XCTAssertFalse(WindowPairing.needsUnhide(active:false,hidden:true,frame:normal,windows:[normal]))
+        XCTAssertFalse(WindowPairing.needsUnhide(active:true,hidden:false,frame:normal,windows:[normal]))
+        XCTAssertFalse(WindowPairing.needsUnhide(active:true,hidden:true,frame:normal,windows:[]))
+        XCTAssertFalse(WindowPairing.needsUnhide(active:true,hidden:true,frame:normal,windows:[desktop]))
+    }
+}

@@ -47,8 +47,22 @@ enum Motion {
     static let leave = CAMediaTimingFunction(controlPoints:0.4,0,0.65,1)
 }
 
+extension DrawerTint {
+    var active: NSColor { dark ? MenuPalette.rgb(0xFAFAFC) : MenuPalette.activeInk }
+    var idle: NSColor { dark ? MenuPalette.rgb(0xE3E5EB) : MenuPalette.idleInk }
+}
+
 private final class StripButton: NSButton {
     var tapped: () -> Void = {}
+    var tint = DrawerTint.cream {
+        didSet {
+            if let text = labelText { label(text,selected:emphasized,size:labelSize) }
+            else { contentTintColor = tint.active }
+        }
+    }
+    private var labelText: String?
+    private var emphasized = false
+    private var labelSize: CGFloat = 12
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override var acceptsFirstResponder: Bool { false }
     init(symbol: String? = nil, help: String, size: CGFloat = 12) {
@@ -72,7 +86,10 @@ private final class StripButton: NSButton {
     required init?(coder:NSCoder) { fatalError() }
     @objc private func activate() { tapped() }
     func label(_ text:String, selected:Bool, size:CGFloat = 12) {
-        let ink = selected ? MenuPalette.activeInk : MenuPalette.idleInk
+        labelText = text
+        emphasized = selected
+        labelSize = size
+        let ink = selected ? tint.active : tint.idle
         contentTintColor = ink
         imagePosition = image == nil ? .noImage : .imageLeading
         attributedTitle = NSAttributedString(string:text,attributes:[
@@ -179,6 +196,19 @@ final class DrawerStrip: NSView {
     }
     required init?(coder:NSCoder) { fatalError() }
 
+    private var tint = DrawerTint.cream
+    func apply(_ next:DrawerTint) {
+        guard tint != next else { return }
+        tint = next
+        appearance = NSAppearance(named:next.dark ? .darkAqua : .aqua)
+        glass.tintColor = (next.dark ? next.color : MenuPalette.selectedFill).withAlphaComponent(0.16)
+        divider.layer?.backgroundColor = next.active.withAlphaComponent(0.19).cgColor
+        for button in [primary,terminal,newTab,right,down,closePane,closeTab,more] + tabButtons { button.tint = next }
+        for (i,button) in tabButtons.enumerated() {
+            button.layer?.backgroundColor = i == summary?.selected ? next.active.withAlphaComponent(0.12).cgColor : nil
+        }
+    }
+
     func show(primary name:String, shell:Bool, animated: Bool) {
         onShell = shell
         primary.label(" " + String(name.prefix(14)),selected:!shell)
@@ -199,6 +229,7 @@ final class DrawerStrip: NSView {
             tabButtons.forEach { $0.removeFromSuperview() }
             tabButtons = state.labels.indices.map { i in
                 let button = StripButton(help:state.labels[i])
+                button.tint = tint
                 button.tapped = { [weak self] in self?.command(.select(i)) }
                 document.addSubview(button)
                 return button
@@ -212,7 +243,7 @@ final class DrawerStrip: NSView {
             button.label(name + (active ? "     " : ""),selected:active,size:11)
             button.setAccessibilityLabel(name)
             button.toolTip = name
-            button.layer?.backgroundColor = active ? MenuPalette.activeInk.withAlphaComponent(0.12).cgColor : nil
+            button.layer?.backgroundColor = active ? tint.active.withAlphaComponent(0.12).cgColor : nil
         }
         right.isEnabled = state.canRight
         down.isEnabled = state.canBottom

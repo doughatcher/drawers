@@ -57,9 +57,7 @@ private func glass() -> NSVisualEffectView {
     return view
 }
 
-// The menu bar sits over the bright sky, but the sides and footer sit over
-// the darker landscape. Use the reference bar's colors in sRGB so that each
-// part of the trim has the same appearance, even with dark mode enabled.
+// Warm defaults until the active display's wallpaper tint is available.
 enum MenuPalette {
     static func rgb(_ hex: Int) -> NSColor {
         NSColor(srgbRed: CGFloat(hex >> 16 & 255)/255,
@@ -79,6 +77,7 @@ enum MenuPalette {
 // One continuous, click-through frame with a transparent center. The separate
 // tab controls sit over its bottom band and do not cover any app content.
 final class CreamRim: NSView {
+    var tint = DrawerTint.cream { didSet { needsDisplay = true } }
     var opening: CGRect = .zero { didSet { needsDisplay = true } }
     override var isOpaque: Bool { false }
     static func path(bounds: CGRect, opening: CGRect) -> NSBezierPath {
@@ -116,7 +115,7 @@ final class CreamRim: NSView {
         Self.path(bounds:bounds,opening:opening).addClip()
         let alpha = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency ? 1 : MenuPalette.tintOpacity
         let lower = alpha == 1 ? 1 : MenuPalette.footerOpacity
-        let color = MenuPalette.cream
+        let color = tint.color
         NSGradient(starting:color.withAlphaComponent(lower),ending:color.withAlphaComponent(alpha))?
             .draw(from:CGPoint(x:0,y:opening.minY-6),to:CGPoint(x:0,y:opening.minY+65),
                   options:[.drawsBeforeStartingLocation,.drawsAfterEndingLocation])
@@ -164,6 +163,18 @@ private final class ControlCover: NSView {
 
 final class DrawerChrome: NSObject {
     private let framePanel = floatingPanel()
+    private let wallpaper = Wallpaper()
+    var tint: DrawerTint { wallpaper.tint }
+    func refreshWallpaper() {
+        if let screen = (attached ? framePanel.screen : nil) ?? NSScreen.main {
+            wallpaper.refresh(screen,force:true)
+        }
+    }
+    private func apply(_ tint:DrawerTint) {
+        rim.tint = tint
+        strip.apply(tint)
+        frost.appearance = NSAppearance(named:tint.dark ? .darkAqua : .aqua)
+    }
     private let handles = [floatingPanel(clicks:true),floatingPanel(clicks:true)]
     var dragSide: (SideDrag,CGFloat,Bool) -> Void = {_,_,_ in}
     private let shade = floatingPanel()
@@ -260,6 +271,9 @@ final class DrawerChrome: NSObject {
         target.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
         target.reveal = { [weak self] in self?.uncover() }
         cover.contentView = target
+        wallpaper.updated = { [weak self] tint in self?.apply(tint) }
+        apply(wallpaper.tint)
+        refreshWallpaper()
         cover.level = NSWindow.Level(rawValue:NSWindow.Level.floating.rawValue+1)
     }
     func visibleCover(in frame:CGRect) -> CGRect? {
@@ -315,6 +329,7 @@ final class DrawerChrome: NSObject {
     }
 
     func hide() {
+        wallpaper.stop()
         cancelSlide()
         detachContent()
         ungroup()
@@ -335,6 +350,7 @@ final class DrawerChrome: NSObject {
             if !externalFrameVisible { hide() }
             else if content != nil { ungroup() }
         }
+        wallpaper.follow(framePanel,on:display)
         let next = content == nil ? 0 : 1
         let switching = attached && selected != next
         let flow = switching && animate
@@ -477,6 +493,7 @@ final class Reveal {
     }
     private let tabs = DrawerStrip(frame:.zero)
     private var sequence = 0
+    private var step = 0
     private var finish: (() -> Void)?
     func paired() {
         let action = finish
@@ -521,11 +538,13 @@ final class Reveal {
         trim.layer?.removeAnimation(forKey:"reveal")
         root.layer?.removeAllAnimations()
     }
-    func run(frame:CGRect,opening:Bool,primary:String,image:SlideImage? = nil,swap:@escaping () -> Void) {
+    func run(frame:CGRect,opening:Bool,primary:String,image:SlideImage? = nil,tint:DrawerTint = .cream,swap:@escaping () -> Void) {
         cancel()
         guard let top = NSScreen.screens.first?.frame.maxY else { swap(); return }
         let r = Layout.outer(Layout.cocoa(frame,top:top))
         panel.setFrame(r,display:false)
+        trim.tint = tint
+        tabs.apply(tint)
         trim.frame = root.bounds
         trim.opening = CGRect(x:Layout.side,y:Layout.tabBar,width:frame.width,height:frame.height)
         tabs.frame = CGRect(x:0,y:0,width:r.width,height:Layout.tabBar)
@@ -554,14 +573,22 @@ final class Reveal {
         CATransaction.commit()
         panel.orderFrontRegardless()
         func phase(_ moving:Bool, then:@escaping () -> Void) {
-            CATransaction.begin()
-            CATransaction.setCompletionBlock { [weak self] in
-                guard self?.sequence == key else { return }
+            // A panel taken off its Space can stop getting compositor
+            // completions. Bound each phase and consume it exactly once.
+            step += 1
+            let expected = step
+            let duration = moving ? slide : fade
+            let advance = { [weak self] in
+                guard let self, self.sequence == key, self.step == expected else { return }
+                self.step += 1
                 then()
             }
+            CATransaction.begin()
+            CATransaction.setCompletionBlock(advance)
+            DispatchQueue.main.asyncAfter(deadline:.now()+duration+0.045,execute:advance)
             CATransaction.setDisableActions(true)
             let animation = CABasicAnimation(keyPath:moving ? "transform.translation.y" : "opacity")
-            animation.duration = moving ? slide : fade
+            animation.duration = duration
             animation.timingFunction = moving ? (opening ? Motion.settle : Motion.leave) : CAMediaTimingFunction(name:.easeInEaseOut)
             if moving {
                 animation.fromValue = opening ? offset : 0

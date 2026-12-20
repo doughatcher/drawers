@@ -149,9 +149,11 @@ import UniformTypeIdentifiers
     }
     @objc func discardImages() { drawers.values.forEach { $0.discardImage() } }
     @objc func spaceChanged() {
+        chrome.refreshWallpaper()
         if let showing { drawers[showing]?.spaceChanged() }
     }
     @objc func screens() {
+        chrome.refreshWallpaper()
         if showing == AppChoice.terminal.id { shell.refreshSize() }
         else if let showing { drawers[showing]?.refreshSize() }
     }
