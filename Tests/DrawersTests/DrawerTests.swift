@@ -282,3 +282,64 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(drag.target(at:1110,desktopTop:1000).minY,-795)
     }
 }
+
+final class SideDragTests: XCTestCase {
+    func testBothEdgesOnExternalScreen() {
+        let screen = CGRect(x:-1600,y:900,width:1600,height:800)
+        let outer = CGRect(x:-1550,y:1100,width:1500,height:600)
+        for left in [true,false] {
+            let d = SideDrag(visible:screen,outer:outer,startX:left ? -1547 : -53,left:left)
+            let gap = d.gap(at:d.startX+(left ? 80 : -80))
+            XCTAssertEqual(gap,130)
+            let result = Layout.outer(Layout.cocoa(d.target(gap:gap,desktopTop:900),top:900))
+            XCTAssertEqual(result.midX,screen.midX)
+            XCTAssertEqual(result.width,1340)
+            XCTAssertEqual(result.minY,outer.minY)
+            XCTAssertEqual(d.gap(at:d.startX+(left ? -200 : 200)),0)
+        }
+    }
+    func testClampAndHeightChange() {
+        let screen = CGRect(x:40,y:0,width:1400,height:900)
+        let drag = DrawerDrag(visible:screen,startY:100,startHeight:600,padding:87)
+        let result = Layout.outer(Layout.cocoa(drag.target(at:110,desktopTop:933),top:933))
+        XCTAssertEqual(result,CGRect(x:127,y:310,width:1226,height:590))
+        XCTAssertEqual(Layout.frame(visible:screen,desktopTop:933,percent:70,padding:1000).width,600)
+        XCTAssertEqual(Layout.clamp(99,in:CGRect(x:0,y:0,width:520,height:600)),0)
+    }
+}
+
+final class TerminalInputTests: XCTestCase {
+    func testQuotesPathsWithoutShellExpansion() {
+        let paths = ["/tmp/a b.png","/tmp/it's $(echo me) !;.txt","/tmp/🦊"].map { URL(fileURLWithPath:$0) }
+        XCTAssertEqual(ShellPaths.arguments(paths), "'/tmp/a b.png' '/tmp/it'\\''s $(echo me) !;.txt' '/tmp/🦊' ")
+    }
+    func testRejectControlsAndRemoteURLs() {
+        XCTAssertNil(ShellPaths.arguments([]))
+        for name in ["a\nb","a\rb","a\u{1b}[201~","a\tb"] {
+            XCTAssertNil(ShellPaths.arguments([URL(fileURLWithPath:"/tmp/"+name)]))
+        }
+        XCTAssertNil(ShellPaths.arguments([URL(string:"https://example.org/photo")!]))
+    }
+    @MainActor func testPrivateImageDropAndCleanup() throws {
+        let store = TerminalDrops()
+        let board = NSPasteboard.withUniqueName()
+        defer { store.cleanup(); board.releaseGlobally() }
+        let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:4,pixelsHigh:4,
+            bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0))
+        board.setData(try XCTUnwrap(bitmap.representation(using:.png,properties:[:])),forType:.png)
+        let path = String(try XCTUnwrap(store.read(board)).dropFirst().dropLast(2))
+        XCTAssertNotNil(NSImage(contentsOfFile:path))
+        store.cleanup()
+        XCTAssertFalse(FileManager.default.fileExists(atPath:path))
+    }
+    @MainActor func testFileListAndSourcePreservation() {
+        let store = TerminalDrops()
+        let board = NSPasteboard.withUniqueName()
+        defer { store.cleanup(); board.releaseGlobally() }
+        let urls = ["/tmp/photo 1.png","/tmp/folder"].map { URL(fileURLWithPath:$0) }
+        board.writeObjects(urls as [NSURL])
+        let revision = board.changeCount
+        XCTAssertEqual(store.read(board),ShellPaths.arguments(urls))
+        XCTAssertEqual(revision,board.changeCount)
+    }
+}

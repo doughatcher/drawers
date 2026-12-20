@@ -20,7 +20,7 @@ final class ShellPane: NSView {
     }
 
     init(frame: CGRect, delegate: LocalProcessTerminalViewDelegate) {
-        terminal = LocalProcessTerminalView(frame:CGRect(origin:.zero,size:frame.size).insetBy(dx:13,dy:11))
+        terminal = DrawerTerminal(frame:CGRect(origin:.zero,size:frame.size).insetBy(dx:13,dy:11))
         super.init(frame:frame)
         wantsLayer = true
         layer?.cornerRadius = 10
@@ -33,6 +33,7 @@ final class ShellPane: NSView {
         terminal.nativeBackgroundColor = MenuPalette.rgb(0x15171B).withAlphaComponent(0)
         terminal.caretColor = MenuPalette.rgb(0xF3E4BA)
         terminal.processDelegate = delegate
+        terminal.registerForDraggedTypes(TerminalDrops.types)
         addSubview(terminal)
     }
     required init?(coder:NSCoder) { fatalError() }

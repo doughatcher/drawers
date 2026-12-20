@@ -46,6 +46,13 @@ extension AXUIElement {
         resize(frame.size)
         move(frame.origin)
     }
+    // A third-party app can enforce a minimum width of its own.
+    func fitDrawer(_ frame:CGRect) {
+        place(frame)
+        if let actual = rect, actual.width > frame.width+1 {
+            move(CGPoint(x:(frame.midX-actual.width/2).rounded(),y:frame.minY))
+        }
+    }
     var isCandidate: Bool {
         guard read("AXRole") as? String == "AXWindow",
               let role = read("AXSubrole") as? String,
@@ -198,12 +205,12 @@ final class WindowDrawer {
             window.write("AXMinimized",kCFBooleanFalse)
         }
         let canMoveOffstage = s.app.isHidden || !s.app.isActive
-        if canMoveOffstage { window.place(frame) }
+        if canMoveOffstage { window.fitDrawer(frame) }
         let previousApp = NSWorkspace.shared.frontmostApplication
         let present = { [weak self] in
             guard let self, token == self.generation else { return }
             self.opening = false
-            if !canMoveOffstage { window.place(frame) }
+            if !canMoveOffstage { window.fitDrawer(frame) }
             if s.app.isHidden { root.write("AXHidden",kCFBooleanFalse) }
             if !s.app.isActive {
                 root.write("AXFrontmost",kCFBooleanTrue)
@@ -347,7 +354,7 @@ final class WindowDrawer {
 
     func refreshSize(_ requested:CGRect? = nil) {
         guard let s = current, !hiding, !opening, s.valid, !s.window.flag("AXFullScreen"), let target = requested ?? self.target else { return }
-        s.window.place(target)
+        s.window.fitDrawer(target)
         if s.focused { attach(s) }
     }
 

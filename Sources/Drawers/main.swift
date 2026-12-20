@@ -29,6 +29,13 @@ import UniformTypeIdentifiers
             if self.showing == AppChoice.terminal.id { self.shell.refreshSize(frame) }
             else if let id = self.showing { self.drawers[id]?.refreshSize(frame) }
         }
+        chrome.dragSide = { [weak self] drag, gap, finished in
+            guard let self, let top = NSScreen.screens.first?.frame.maxY else { return }
+            let frame = drag.target(gap:gap,desktopTop:top)
+            if finished { self.defaults.set(Double(gap),forKey:"sidePadding") }
+            if self.showing == AppChoice.terminal.id { self.shell.refreshSize(frame) }
+            else if let id = self.showing { self.drawers[id]?.refreshSize(frame) }
+        }
         chrome.lostFocus = { [weak self] in
             DispatchQueue.main.async {
                 guard let self, self.showing == AppChoice.terminal.id, !self.chrome.terminalIsKey, self.chrome.canDismiss(),
@@ -118,6 +125,7 @@ import UniformTypeIdentifiers
         if !smoke { _ = icons.restore() }
         restore()
         shell.shutdown()
+        TerminalDrops.shared.cleanup()
     }
     @objc func unhidden(_ note:Notification) {
         if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication, let id = app.bundleIdentifier {

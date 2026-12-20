@@ -23,7 +23,7 @@ private final class DrawerPanel: NSPanel {
         }
         if hostsShell, event.modifierFlags.intersection([.command,.control,.option,.shift]) == .command,
            let key = event.charactersIgnoringModifiers,
-           let command = ["c":"copy:", "v":"paste:", "a":"selectAll:"][key],
+           let command = ["c":"copy:", "v":"paste:", "a":"selectAll:", "f":"findInPane:", "k":"clearHistory:"][key],
            firstResponder?.tryToPerform(NSSelectorFromString(command),with:self) == true { return true }
         return super.performKeyEquivalent(with:event)
     }
@@ -164,6 +164,8 @@ private final class ControlCover: NSView {
 
 final class DrawerChrome: NSObject {
     private let framePanel = floatingPanel()
+    private let handles = [floatingPanel(clicks:true),floatingPanel(clicks:true)]
+    var dragSide: (SideDrag,CGFloat,Bool) -> Void = {_,_,_ in}
     private let shade = floatingPanel()
     private let rim = CreamRim()
     var dragHeight: (DrawerDrag,CGFloat,Bool) -> Void = {_,_,_ in}
@@ -204,6 +206,14 @@ final class DrawerChrome: NSObject {
         framePanel.command = { [weak self] in self?.shellCommand($0) }
         framePanel.lostFocus = { [weak self] in self?.checkFocus() }
         strip.dragHeight = { [weak self] drag,y,end in self?.dragHeight(drag,y,end) }
+        for (index,panel) in handles.enumerated() {
+            let grip = SideHandle()
+            grip.left = index == 0
+            grip.toolTip = "Drag to adjust both margins. Double-click for full width."
+            grip.resize = { [weak self] in self?.dragSide($0,$1,$2) }
+            panel.backgroundColor = NSColor.black.withAlphaComponent(0.002)
+            panel.contentView = grip
+        }
         shade.contentView = BottomShadow()
         frost.material = .hudWindow
         frost.appearance = NSAppearance(named:.darkAqua)
@@ -252,6 +262,9 @@ final class DrawerChrome: NSObject {
         let transferring = ProcessInfo.processInfo.systemUptime < handoffUntil
         DispatchQueue.main.asyncAfter(deadline:.now() + (transferring ? 0.075 : 0.025)) { [weak self] in
             guard let self, token == self.focusToken, self.hasTerminal, !self.terminalIsKey else { return }
+            // Finder becomes active as soon as a drag starts. Let a drop
+            // restore focus, or dismiss normally when the button is released.
+            if NSEvent.pressedMouseButtons & 1 != 0 { self.checkFocus(); return }
             if transferring, self.canDismiss(), let responder = self.shellResponder, responder.window === self.framePanel {
                 self.handoffUntil = 0
                 self.framePanel.makeKeyAndOrderFront(nil)
@@ -279,7 +292,7 @@ final class DrawerChrome: NSObject {
         detachContent()
         attached = false
         hover?.invalidate()
-        for p in [framePanel,footer,cover,shade] { p.orderOut(nil) }
+        for p in [framePanel,footer,cover,shade] + handles { p.orderOut(nil) }
     }
     func show(_ frame:CGRect, controls:CGRect?, content:NSView? = nil, focus:NSView? = nil) {
         guard let desktop = NSScreen.screens.first else { return }
@@ -337,6 +350,13 @@ final class DrawerChrome: NSObject {
             if strip.superview !== footer.contentView { footer.contentView?.addSubview(strip) }
             footer.orderFrontRegardless()
         } else { footer.orderOut(nil) }
+        for panel in handles {
+            guard let grip = panel.contentView as? SideHandle else { continue }
+            grip.outer = outer
+            let x = grip.left ? outer.minX : outer.maxX-Layout.side
+            panel.setFrame(CGRect(x:x,y:r.minY,width:Layout.side,height:r.height),display:false)
+            panel.orderFrontRegardless()
+        }
         strip.show(primary:primary,shell:content != nil,animated:flow)
         if flow { dissolve(in:opening) }
         if let controls, frame.contains(controls) {
@@ -478,4 +498,29 @@ final class Reveal {
             phase(!opening) { [weak self] in self?.panel.orderOut(nil) }
         }
     }
+}
+
+// Non-key panels keep the app's center click-through, even for an AX window
+// in another process. Anchor the gesture in screen space as both edges move.
+final class SideHandle: NSView {
+    var left = false
+    var outer = CGRect.zero
+    var resize: (SideDrag,CGFloat,Bool) -> Void = {_,_,_ in}
+    private var drag: SideDrag?
+    override func acceptsFirstMouse(for event:NSEvent?) -> Bool { true }
+    override func resetCursorRects() { addCursorRect(bounds,cursor:.resizeLeftRight) }
+    override func mouseDown(with event:NSEvent) {
+        guard let window, let screen = window.screen else { return }
+        let start = SideDrag(visible:screen.visibleFrame,outer:outer,
+                             startX:window.convertPoint(toScreen:event.locationInWindow).x,left:left)
+        if event.clickCount == 2 { drag = nil; resize(start,0,true) }
+        else { drag = start }
+    }
+    private func update(_ event:NSEvent, end:Bool) {
+        guard let drag, let window else { return }
+        let x = window.convertPoint(toScreen:event.locationInWindow).x
+        resize(drag,drag.gap(at:x),end)
+    }
+    override func mouseDragged(with event:NSEvent) { update(event,end:false) }
+    override func mouseUp(with event:NSEvent) { update(event,end:true); drag = nil }
 }

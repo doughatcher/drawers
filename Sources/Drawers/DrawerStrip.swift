@@ -98,7 +98,8 @@ final class DrawerStrip: NSView {
     override func mouseDown(with event:NSEvent) {
         guard let window, let screen = window.screen else { return }
         drag = DrawerDrag(visible:screen.visibleFrame,startY:window.convertPoint(toScreen:event.locationInWindow).y,
-                          startHeight:screen.visibleFrame.maxY-window.frame.minY)
+                          startHeight:screen.visibleFrame.maxY-window.frame.minY,
+                          padding:max(0,(screen.visibleFrame.width-window.frame.width)/2))
     }
     override func mouseDragged(with event:NSEvent) {
         if let drag, let window {

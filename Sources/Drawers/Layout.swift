@@ -5,9 +5,13 @@ enum Constant {
 }
 
 enum Layout {
-    static func frame(visible: CGRect, desktopTop: CGFloat, percent: Int) -> CGRect {
-        CGRect(x: visible.minX, y: desktopTop - visible.maxY,
-               width: visible.width, height: (visible.height * CGFloat(min(100, max(35, percent))) / 100).rounded())
+    static func frame(visible: CGRect, desktopTop: CGFloat, percent: Int, padding: CGFloat = 0) -> CGRect {
+        let gap = clamp(padding, in:visible)
+        return CGRect(x: visible.minX+gap, y: desktopTop - visible.maxY,
+               width: visible.width-2*gap, height: (visible.height * CGFloat(min(100, max(35, percent))) / 100).rounded())
+    }
+    static func clamp(_ padding:CGFloat, in visible:CGRect) -> CGFloat {
+        min(max(0,padding.rounded()), max(0,floor((visible.width-600)/2)))
     }
     static let side: CGFloat = 6
     static let topInset: CGFloat = 5
@@ -28,7 +32,8 @@ enum Layout {
         let screens = NSScreen.screens
         guard let primary = screens.first,
               let screen = screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return nil }
-        return inset(frame(visible: screen.visibleFrame, desktopTop: primary.frame.maxY, percent: percentage))
+        return inset(frame(visible: screen.visibleFrame, desktopTop: primary.frame.maxY, percent: percentage,
+                           padding:CGFloat(UserDefaults.standard.double(forKey:"sidePadding"))))
     }
 }
 
@@ -36,6 +41,7 @@ struct DrawerDrag {
     let visible: CGRect
     let startY: CGFloat
     let startHeight: CGFloat
+    var padding: CGFloat = 0
     func height(at y:CGFloat) -> CGFloat {
         min(visible.height,max((visible.height*0.35).rounded(),(startHeight+startY-y).rounded()))
     }
@@ -43,6 +49,21 @@ struct DrawerDrag {
         min(100,max(35,Int((height(at:y)*100/max(1,visible.height)).rounded())))
     }
     func target(at y:CGFloat,desktopTop:CGFloat) -> CGRect {
-        Layout.inset(CGRect(x:visible.minX,y:desktopTop-visible.maxY,width:visible.width,height:height(at:y)))
+        Layout.inset(CGRect(x:visible.minX+padding,y:desktopTop-visible.maxY,width:visible.width-2*padding,height:height(at:y)))
+    }
+}
+
+struct SideDrag {
+    let visible: CGRect
+    let outer: CGRect
+    let startX: CGFloat
+    let left: Bool
+
+    func gap(at x: CGFloat) -> CGFloat {
+        Layout.clamp((visible.width-outer.width)/2 + (left ? x-startX : startX-x), in:visible)
+    }
+    func target(gap:CGFloat, desktopTop:CGFloat) -> CGRect {
+        Layout.inset(CGRect(x:visible.minX+gap,y:desktopTop-outer.maxY,
+                            width:visible.width-2*gap,height:outer.height))
     }
 }

@@ -53,11 +53,15 @@ Click a pane to focus it. The two split buttons beside **+** open a shell to the
 | ⌘W | Close the focused pane |
 | ⇧⌘W | Close the entire terminal tab |
 
+Right-click a pane for **Copy**, **Paste**, **Select All**, **Find** (⌘F), **Clear Scrollback** (⌘K), tabs, splits and closing. Option-right-click passes the secondary button to apps that track the mouse.
+
+Drop local images, files or folders onto a pane to insert their shell-quoted paths. Press Return when ready. Paste also accepts copied files. Pixel-only PNG or TIFF images are written to a private temporary folder as PNGs. Drawers removes those copies on normal quit. Original files stay where they are. Your command or terminal program decides how to use a path. A shell on a remote machine won't see the local file automatically.
+
 Each new tab starts in your home folder. A split inherits the working directory when the shell reports a local directory, otherwise it starts in your home folder too. The drawer asks before closing a whole tab with several panes or a pane with a detected foreground job.
 
 ## Appearance and motion
 
-The drawer uses 75% of the usable screen under the pointer by default. Drag the bottom edge to resize it from 35% to 100%. Your choice carries over to both tabs. You can also adjust the height in settings. The frame and bottom tab bar use a light, frosted material tinted with the cream from the menu bar. The cream tint fades toward the rounded lower corners. The full backdrop blur continues behind the tabs so wallpaper colors show through with soft edges. The active tab uses a Liquid Glass highlight that slides between the labels. The shell has its own dark translucent background. The frame leaves the chat and terminal text clear. macOS Reduce Transparency switches the cream tint to a solid fill.
+The drawer uses 75% of the usable screen under the pointer by default. Drag the bottom edge to resize it from 35% to 100%. Your choice carries over to both tabs. Drag the left or right rim to adjust the margins equally. Double-click either rim to return to full width. An app’s own minimum size may limit resizing. You can also adjust the height in settings. The frame and bottom tab bar use a light, frosted material tinted with the cream from the menu bar. The cream tint fades toward the rounded lower corners. The full backdrop blur continues behind the tabs so wallpaper colors show through with soft edges. The active tab uses a Liquid Glass highlight that slides between the labels. The shell has its own dark translucent background. The frame leaves the chat and terminal text clear. macOS Reduce Transparency switches the cream tint to a solid fill.
 
 **Glass reveal** slides the terminal surface, frame and tab controls together. Codex and other external apps use a darker glass reveal with a crossfade. Their windows stay at their final size between uses. **Instant** skips the transition, as does macOS Reduce Motion. Drawers does not record the display or animate screenshots. An app you manually minimized may still show the Dock’s animation the first time you restore it.
 
