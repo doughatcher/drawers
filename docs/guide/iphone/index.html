@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Drawers on iPhone · Drawers</title>
+    <meta
+      name="description"
+      content="Open a compact panel from the Dock or launch the full app for the car, front door and living room."
+    />
+    <meta name="theme-color" content="#090b15" />
+    <link rel="canonical" href="https://drawers.doughatcher.com/guide/iphone/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drawers" />
+    <meta property="og:title" content="Drawers on iPhone · Drawers" />
+    <meta
+      property="og:description"
+      content="Open a compact panel from the Dock or launch the full app for the car, front door and living room."
+    />
+    <meta property="og:image" content="https://drawers.doughatcher.com/assets/social.png" />
+    <meta property="og:url" content="https://drawers.doughatcher.com/guide/iphone/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../../assets/drawers.png" />
+    <link rel="stylesheet" href="../../style.css" />
+  </head>
+  <body class="reading">
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Main">
+          <a href="../../guide/">Guides</a><a class="versions" href="../../releases/">Releases</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap book">
+        <div class="head">
+          <small><a href="../../guide/">Guides</a>　 /　 iOS preview</small>
+          <h1>Drawers on iPhone</h1>
+          <p>
+            Open a compact panel from the Dock or launch the full app for the car, front door and living room.
+          </p>
+        </div>
+
+        <div class="layout">
+          <aside>
+            <nav aria-label="On this page">
+              <small>On this page</small><a href="#start">Run the preview</a
+              ><a href="#dock">Add it to the Dock</a><a href="#actions">Use your controls</a
+              ><a href="#park">Set a parking reminder</a
+              ><a class="return" href="../../guide/"
+                >All guides
+                <svg
+                  class="ic"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16m-7-7 7 7-7 7" /></svg
+              ></a>
+            </nav>
+          </aside>
+          <article>
+            <section id="start">
+              <h2>Run the preview</h2>
+              <p>
+                Follow <a href="../#build">Build a companion preview</a>. Choose <b>Drawers</b> and an iOS 26
+                or later destination. Use <code>-sampleHome</code> in a Debug simulator for a sample home. The
+                examples here use a Tucson and a living room. For your own equipment, adapt the settings and
+                <a href="../bridge/">pair this device</a>.
+              </p>
+              <figure class="narrow">
+                <img
+                  loading="lazy"
+                  src="../../assets/iphone.webp"
+                  alt="iPhone app showing the car tile, lighting and favorites"
+                />
+                <figcaption>Tap the car to open its controls.</figcaption>
+              </figure>
+            </section>
+            <section id="dock">
+              <h2>Add it to the Dock</h2>
+              <ol>
+                <li>
+                  In Apple Shortcuts, create a shortcut with the Drawers action <b>Show Start Drawer</b>.
+                </li>
+                <li>
+                  Give it a name and icon. Use
+                  <a href="https://support.apple.com/guide/shortcuts/apd735880972/ios">Add to Home Screen</a>,
+                  then drag the new icon into the Dock.
+                </li>
+                <li>
+                  Tap it to open the compact panel. Choose a shortcut or tap Done to dismiss it. Open the
+                  Drawers app itself for the full controls.
+                </li>
+              </ol>
+              <figure class="">
+                <img
+                  loading="lazy"
+                  src="../../assets/panel.webp"
+                  alt="The Show Start Drawer shortcut panel on a wide display"
+                />
+                <figcaption>The compact panel opens over your current app.</figcaption>
+              </figure>
+            </section>
+            <section id="actions">
+              <h2>Use your controls</h2>
+              <p>
+                Tap the car illustration on a narrow screen. Choose Dot or Codex above the panel to launch
+                directly. A browser can open if the app link is unavailable.
+              </p>
+              <p>
+                Tap the status time to check the latest reading. With an enrolled bridge on the home network,
+                the car and TV buttons open a review before sending. Front Door uses Apple Home for the lock.
+                The Nest preview needs a separate adapter. See <a href="../tv/#door">entrance setup</a>.
+              </p>
+              <p>
+                Lighting, desktop and Find use named Apple Shortcuts. Check that the corresponding shortcuts
+                exist on this device. When the bridge is unavailable, the car card offers shortcuts. A failed
+                direct command is never repeated through Shortcuts.
+              </p>
+              <aside class="note">
+                <strong>Before using vehicle controls</strong>Climate control can start the engine. Use it
+                only outdoors where it is safe to start, never in a garage. Check the vehicle if delivery is
+                uncertain.
+                <a href="https://www.cdc.gov/carbon-monoxide/about/index.html">Read the CDC guidance</a>.
+              </aside>
+            </section>
+            <section id="park">
+              <h2>Set a parking reminder</h2>
+              <ol>
+                <li>
+                  While parked, choose <b>Remind me when I walk away</b> on the car card. Allow notifications
+                  and precise location while using Drawers. Cancel the practice reminder before setting up
+                  automation.
+                </li>
+                <li>
+                  In iOS 27 Shortcuts, find Apps → Drawers → <b>Parked Tucson</b>. Long-press it and choose
+                  New Shortcut, then Edit → Automation.
+                </li>
+                <li>
+                  Select Bluetooth and only the car’s device. Change Connected to <b>Disconnected</b>. Enable
+                  Automation. Turn off Confirm Before Run for immediate triggering if desired.
+                </li>
+                <li>
+                  Optionally make a second automation for <b>CarPlay → Disconnects</b>. Both should run only
+                  <b>Remind Me When I Leave the Tucson</b>. CarPlay can also trigger for a different car.
+                </li>
+              </ol>
+              <p>
+                Unlock if prompted while still at the car. The action requires foreground authentication. A
+                disconnect can be accidental. It sets a reminder, never a lock command.
+                <a href="../watch/#park">See the Watch-only route and alert timing</a>.
+              </p>
+            </section>
+            <div class="help">
+              <strong>Still stuck?</strong>
+              <a href="https://github.com/doughatcher/drawers/issues">Open an issue on GitHub</a> with your OS
+              and Drawers versions. Remove personal details, screenshots of chats and any credentials first.
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Footer">
+          <a href="../../guide/">Guides</a><a href="../../releases/">Releases</a
+          ><a href="../../privacy/">Privacy</a
+          ><a href="https://github.com/doughatcher/drawers/issues">Support</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+      <div class="wrap row fine">
+        <a href="https://doughatcher.com/">Made by Doug Hatcher</a
+        ><a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a>
+      </div>
+    </footer>
+  </body>
+</html>

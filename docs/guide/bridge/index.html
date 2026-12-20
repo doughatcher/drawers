@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pair a private bridge · Drawers</title>
+    <meta
+      name="description"
+      content="A local Express service connects approved buttons to your own equipment. The examples require a server you administer and adapters you configure."
+    />
+    <meta name="theme-color" content="#090b15" />
+    <link rel="canonical" href="https://drawers.doughatcher.com/guide/bridge/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drawers" />
+    <meta property="og:title" content="Pair a private bridge · Drawers" />
+    <meta
+      property="og:description"
+      content="A local Express service connects approved buttons to your own equipment. The examples require a server you administer and adapters you configure."
+    />
+    <meta property="og:image" content="https://drawers.doughatcher.com/assets/social.png" />
+    <meta property="og:url" content="https://drawers.doughatcher.com/guide/bridge/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../../assets/drawers.png" />
+    <link rel="stylesheet" href="../../style.css" />
+  </head>
+  <body class="reading">
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Main">
+          <a href="../../guide/">Guides</a><a class="versions" href="../../releases/">Releases</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap book">
+        <div class="head">
+          <small><a href="../../guide/">Guides</a>　 /　 Developer setup</small>
+          <h1>Pair a private bridge</h1>
+          <p>
+            A local Express service connects approved buttons to your own equipment. The examples require a
+            server you administer and adapters you configure.
+          </p>
+        </div>
+
+        <div class="layout">
+          <aside>
+            <nav aria-label="On this page">
+              <small>On this page</small><a href="#plan">Choose the smallest setup</a
+              ><a href="#server">Prepare the server</a><a href="#pair">Enroll each screen</a
+              ><a href="#layout">Publish a TV layout</a><a href="#camera">Add a Nest doorbell</a
+              ><a href="#test">Test without sending commands</a
+              ><a class="return" href="../../guide/"
+                >All guides
+                <svg
+                  class="ic"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16m-7-7 7 7-7 7" /></svg
+              ></a>
+            </nav>
+          </aside>
+          <article>
+            <section id="plan">
+              <h2>Choose the smallest setup</h2>
+              <p>
+                The Mac drawer, terminal and standard shortcuts work independently. For the shared controls,
+                start with a simulator, then a test TV with only <code>refresh</code> and <code>game</code>.
+                The reference service has its own Home Assistant integration, desktop receiver and optional
+                camera adapter.
+              </p>
+              <p>
+                <a href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start/Bridge"
+                  >Open the versioned build and deployment instructions</a
+                >
+                alongside this guide. The code contains example device bindings. Verify every entity, service
+                and unit before granting real controls.
+              </p>
+            </section>
+            <section id="server">
+              <h2>Prepare the server</h2>
+              <ol>
+                <li>
+                  Use a private LAN host with Docker Compose. Keep the service code, policy, data and
+                  credentials in separate directories as shown in
+                  <a href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start/Bridge#server"
+                    >Server setup</a
+                  >. Provide a TLS certificate valid for the LAN host and protect its private key.
+                </li>
+                <li>
+                  Seed the example menu and an empty device policy once. Set the LAN address and socket paths
+                  in the private service configuration. For the vehicle adapter, back up Home Assistant, check
+                  the four entity identifiers and services and validate the configuration before restarting.
+                </li>
+                <li>
+                  Validate the Compose configuration, build and start the bridge. Restrict HTTPS port 8443 to
+                  the private network. The optional guest game uses HTTP on port 8481. Keep it on a trusted
+                  LAN.
+                </li>
+              </ol>
+              <p>
+                For input controls, configure the
+                <a href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start/Bridge#device-enrollment"
+                  >desktop receiver</a
+                >
+                with the public certificate and a dedicated <code>inputWorker</code> identity. It connects out
+                to the service and accepts specific input and power operations.
+              </p>
+              <aside class="note">
+                <strong>Before using vehicle controls</strong>Climate control can start the engine. Use it
+                only outdoors where it is safe to start, never in a garage. Check the vehicle if delivery is
+                uncertain.
+                <a href="https://www.cdc.gov/carbon-monoxide/about/index.html">Read the CDC guidance</a>.
+              </aside>
+            </section>
+            <section id="pair">
+              <h2>Enroll each screen</h2>
+              <p>
+                Use only the public leaf certificate on clients. The server keeps its private key. Plan a
+                coordinated certificate replacement before expiry. Each device generates its own credential in
+                Keychain.
+              </p>
+              <ol>
+                <li>
+                  Set <code>DRAWERS_HOST</code> and <code>DRAWERS_ANCHOR</code> for your local companion
+                  build. The anchor is the public certificate in single-line base64 DER. Sign with your team,
+                  launch on the device and allow local network access.
+                </li>
+                <li>
+                  Read <code>Library/Caches/drawers-id.txt</code> in that app’s data container from the paired
+                  development Mac. The phone may receive the Watch fingerprint in
+                  <code>drawers-watch-id.txt</code>. Verify which device you are enrolling.
+                </li>
+                <li>
+                  From a trusted server session, feed the verified fingerprint to
+                  <code>python3 -B authorize.py</code> on standard input with the
+                  <a href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start/Bridge#device-enrollment"
+                    >complete set of desired permissions</a
+                  >. Start with read-only status. Grant <code>lock</code> separately only to devices that
+                  should have it.
+                </li>
+                <li>
+                  For Mac Controls, put <code>server.der</code> and a <code>config.json</code> containing only
+                  the private host in <code>~/Library/Application Support/Drawers/Publisher</code>. Run the
+                  following command. Enroll the fingerprint in
+                  <code>~/Library/Caches/ltd.hatcher.Drawers/drawers-id.txt</code>, then check again.
+                </li>
+              </ol>
+              <pre><code>/Applications/Drawers.app/Contents/MacOS/Drawers --check-home</code></pre>
+              <p>
+                Use a separate identity for publishing. Revoke a replaced or missing device using its verified
+                fingerprint and <code>revoke</code>.
+              </p>
+            </section>
+            <section id="layout">
+              <h2>Publish a TV layout</h2>
+              <p>
+                Build and enroll the
+                <a href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start/Bridge#device-enrollment"
+                  >Mac publisher</a
+                >
+                with the <code>publish</code> grant. Keep credentials, URLs and commands out of iCloud. Edit
+                <code>iCloud Drive/Drawers/Living Room.json</code>. Each approved action can appear once. Keep
+                <code>refresh</code>.
+              </p>
+              <pre><code>{
+  "version": 1,
+  "title": "Drawers",
+  "car": ["warm", "cool", "stop", "lock"],
+  "groups": [
+    {"title": "Living Room", "items": ["nintendo", "steam", "tvOff"]},
+    {"title": "Together", "items": ["game", "refresh"]}
+  ]
+}</code></pre>
+              <p>
+                The file can change ordering and labels. Server permissions still determine what can run. Use
+                <code>--check</code> before publishing. The installed publisher supports
+                <code>--publish</code> and a launch agent to watch for edits. Keep the Mac awake and connected
+                while publishing. An active, idle TV checks roughly every five seconds.
+              </p>
+              <p>
+                The bridge keeps up to 20 valid revisions. An invalid or missing file leaves the published
+                menu in place. Save a copy of local edits before <code>--restore</code> or
+                <code>--undo</code>. Both replace your local file.
+                <a href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start#edit-the-menu"
+                  >Read the full layout reference</a
+                >.
+              </p>
+            </section>
+            <section id="camera">
+              <h2>Add a Nest doorbell</h2>
+              <p>
+                Follow
+                <a href="https://www.home-assistant.io/integrations/nest/">Home Assistant’s Nest setup</a> and
+                check
+                <a href="https://developers.google.com/nest/device-access/get-started"
+                  >Google’s Device Access requirements</a
+                >. Verify one working doorbell in Home Assistant before enabling the
+                <a
+                  href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start/Bridge#optional-entrance-controls"
+                  >separate camera adapter</a
+                >. Keep Google credentials there. Grant <code>doorbell</code> only to intended viewers. This
+                integration requires internet access.
+              </p>
+            </section>
+            <section id="test">
+              <h2>Test without sending commands</h2>
+              <p>
+                Run the
+                <a href="https://github.com/doughatcher/drawers/tree/v1.8.0/Start/Bridge#verification"
+                  >isolated checks</a
+                >
+                for the service and adapters. After pairing, request <code>GET /v1/drawer</code> and inspect
+                the available controls. For a review, send only an approved ID to
+                <code>POST /v1/action</code>, then cancel. Returning the confirmation would issue a real
+                command.
+              </p>
+              <p>
+                Missing buttons can indicate missing grants or an offline receiver. Check LAN access,
+                certificate pins, service logs and enrollment. If a device reports uncertain delivery, inspect
+                its latest state before trying again.
+              </p>
+            </section>
+            <div class="help">
+              <strong>Still stuck?</strong>
+              <a href="https://github.com/doughatcher/drawers/issues">Open an issue on GitHub</a> with your OS
+              and Drawers versions. Remove personal details, screenshots of chats and any credentials first.
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Footer">
+          <a href="../../guide/">Guides</a><a href="../../releases/">Releases</a
+          ><a href="../../privacy/">Privacy</a
+          ><a href="https://github.com/doughatcher/drawers/issues">Support</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+      <div class="wrap row fine">
+        <a href="https://doughatcher.com/">Made by Doug Hatcher</a
+        ><a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a>
+      </div>
+    </footer>
+  </body>
+</html>

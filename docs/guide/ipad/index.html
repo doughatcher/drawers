@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Drawers on iPad · Drawers</title>
+    <meta
+      name="description"
+      content="Keep favorites and home controls next to each other, with a compact shortcut panel for the times you want to stay in another app."
+    />
+    <meta name="theme-color" content="#090b15" />
+    <link rel="canonical" href="https://drawers.doughatcher.com/guide/ipad/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drawers" />
+    <meta property="og:title" content="Drawers on iPad · Drawers" />
+    <meta
+      property="og:description"
+      content="Keep favorites and home controls next to each other, with a compact shortcut panel for the times you want to stay in another app."
+    />
+    <meta property="og:image" content="https://drawers.doughatcher.com/assets/social.png" />
+    <meta property="og:url" content="https://drawers.doughatcher.com/guide/ipad/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../../assets/drawers.png" />
+    <link rel="stylesheet" href="../../style.css" />
+  </head>
+  <body class="reading">
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Main">
+          <a href="../../guide/">Guides</a><a class="versions" href="../../releases/">Releases</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap book">
+        <div class="head">
+          <small><a href="../../guide/">Guides</a>　 /　 iPadOS preview</small>
+          <h1>Drawers on iPad</h1>
+          <p>
+            Keep favorites and home controls next to each other, with a compact shortcut panel for the times
+            you want to stay in another app.
+          </p>
+        </div>
+
+        <div class="layout">
+          <aside>
+            <nav aria-label="On this page">
+              <small>On this page</small><a href="#start">Run the preview</a
+              ><a href="#wide">Make room for two cards</a><a href="#dock">Use the compact panel</a
+              ><a href="#actions">Connect your equipment</a
+              ><a class="return" href="../../guide/"
+                >All guides
+                <svg
+                  class="ic"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16m-7-7 7 7-7 7" /></svg
+              ></a>
+            </nav>
+          </aside>
+          <article>
+            <section id="start">
+              <h2>Run the preview</h2>
+              <p>
+                Follow <a href="../#build">Build a companion preview</a>. Choose <b>Drawers</b> and an iPadOS
+                26 or later destination. Use <code>-sampleHome</code> in a Debug simulator for a sample home.
+                The examples here use a Tucson and a living room. For your own equipment, adapt the settings
+                and <a href="../bridge/">pair this device</a>.
+              </p>
+              <figure class="medium">
+                <img loading="lazy" src="../../assets/ipad.webp" alt="The full iPad simulator app" />
+                <figcaption>A wide window shows both cards.</figcaption>
+              </figure>
+            </section>
+            <section id="wide">
+              <h2>Make room for two cards</h2>
+              <figure class="">
+                <img
+                  loading="lazy"
+                  src="../../assets/wide.webp"
+                  alt="Favorites and the example vehicle in a wide layout"
+                />
+                <figcaption>The expanded layout also fits a wide phone.</figcaption>
+              </figure>
+              <p>
+                Open the app in a wide window. Keep your favorite apps and named shortcuts on the left and the
+                vehicle on the right. Narrow the window to collapse the car into a tile, then tap it to reopen
+                the controls.
+              </p>
+            </section>
+            <section id="dock">
+              <h2>Use the compact panel</h2>
+              <ol>
+                <li>
+                  In Apple Shortcuts, create a shortcut with the Drawers action <b>Show Start Drawer</b>.
+                </li>
+                <li>
+                  Give it a name and icon. Use
+                  <a href="https://support.apple.com/guide/shortcuts/apd735880972/ios">Add to Home Screen</a>,
+                  then drag the new icon into the Dock.
+                </li>
+                <li>
+                  Tap it to open the compact panel. Choose a shortcut or tap Done to dismiss it. Open the
+                  Drawers app itself for the full controls.
+                </li>
+              </ol>
+            </section>
+            <section id="actions">
+              <h2>Connect your equipment</h2>
+              <p>
+                Tap the status time to check the latest reading. With an enrolled bridge on the home network,
+                the car and TV buttons open a review before sending. Front Door uses Apple Home for the lock.
+                The Nest preview needs a separate adapter. See <a href="../tv/#door">entrance setup</a>.
+              </p>
+              <p>
+                Lighting, desktop and Find use named Apple Shortcuts. Check that the corresponding shortcuts
+                exist on this device. When the bridge is unavailable, the car card offers shortcuts. A failed
+                direct command is never repeated through Shortcuts.
+              </p>
+              <aside class="note">
+                <strong>Before using vehicle controls</strong>Climate control can start the engine. Use it
+                only outdoors where it is safe to start, never in a garage. Check the vehicle if delivery is
+                uncertain.
+                <a href="https://www.cdc.gov/carbon-monoxide/about/index.html">Read the CDC guidance</a>.
+              </aside>
+            </section>
+            <div class="help">
+              <strong>Still stuck?</strong>
+              <a href="https://github.com/doughatcher/drawers/issues">Open an issue on GitHub</a> with your OS
+              and Drawers versions. Remove personal details, screenshots of chats and any credentials first.
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Footer">
+          <a href="../../guide/">Guides</a><a href="../../releases/">Releases</a
+          ><a href="../../privacy/">Privacy</a
+          ><a href="https://github.com/doughatcher/drawers/issues">Support</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+      <div class="wrap row fine">
+        <a href="https://doughatcher.com/">Made by Doug Hatcher</a
+        ><a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,23 +1,202 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy · Drawers</title><meta name="description" content="Drawers keeps its settings on your Mac. The app has no analytics, account, or automatic update service.">
-<link rel="canonical" href="https://doughatcher.github.io/drawers/privacy/"><link rel="icon" href="../assets/drawers.png">
-<meta property="og:title" content="Privacy · Drawers"><meta property="og:description" content="Drawers keeps its settings on your Mac. The app has no analytics, account, or automatic update service.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://doughatcher.github.io/drawers/privacy/">
-<meta property="og:image" content="https://doughatcher.github.io/drawers/assets/social.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../style.css">
-</head>
-<body><a class="skip" href="#main">Skip to content</a><header class="wrap"><a class="brand" href="../"><img width="42" height="42" src="../assets/drawers.png" alt="">Drawers</a>
-<nav aria-label="Primary"><a href="../guide/">Guide</a><a href="../releases/">Releases</a><a href="https://github.com/doughatcher/drawers">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav></header>
-<main id="main"><div class="wrap reading"><div class="intro"><h1>Privacy</h1><p>Drawers keeps its settings on your Mac. The app has no analytics, account, or automatic update service.</p></div>
-    <div class="columns"><aside><nav aria-label="On this page"><a href="#windows">Window access</a><a href="#storage">Local data</a><a href="#launcher">Apple Shortcuts</a><a href="#terminal">Shell and clipboard</a><a href="#web">Website and support</a></nav></aside>
-    <article class="article"><section id="windows"><h2>Window access</h2><p>The app tab uses Accessibility to find, position, focus, and hide windows of your selected app. It can inspect menu items to open the Codex terminal. Icon placement can read the locations of status items. You can revoke this access in System Settings.</p><p>The standard glass effect uses macOS materials and requires no screen capture. The shortcut recorder listens for combinations while you edit them.</p>
-<h3>Wallpaper tint</h3><p>Version 1.5.3 uses the system’s live blur and menu appearance to follow wallpaper changes. On displays without a matching status button, Drawers can read a small local wallpaper thumbnail for contrast, as in 1.5.2. It keeps the tint in memory and does not save a copy of the wallpaper. This feature needs no screen capture permission.</p>
-<h3>Optional menu color matching</h3><p>In 1.7, Match colors along the menu bar edge uses Screen Recording access to read a two-point strip near the bottom of the menu bar while the drawer is visible. Drawers reduces each sample to a color gradient in memory and discards the pixels. It checks again about every 2.5 seconds to follow wallpaper changes. You can turn this off separately from Codex slide.</p>
-<h3>Optional Codex slide</h3><p>Starting in 1.5.1, you can choose Codex slide and grant macOS Screen Recording access. Drawers then takes a single still of your focused Codex window when you manually hide the drawer. Your last chat can briefly appear when you reopen it. Drawers keeps the image in memory for one reopening or two minutes, whichever comes first. It never writes the image to disk, sends it anywhere or records audio.</p>
-<p>Choose Glass reveal or Instant to discard the image and disable Codex window capture. You can also revoke permission in System Settings under Privacy &amp; Security.</p></section><section id="storage"><h2>Local data</h2><p>Preferences include your selected apps, shortcuts, frame choices, and optional icon settings. Icon management reads and changes Control Center preferences and stores a local bookmark and recovery information. Local macOS diagnostic logs can include identifiers of affected apps.</p><p>Follow the <a href="../guide/#recovery">recovery steps</a> before removing Drawers. Restoring switches and deleting the app can leave local preferences behind.</p></section><section id="launcher"><h2>Apple Shortcuts</h2><p>The optional Shortcuts tab reads names, identifiers and relevant folder membership locally. Drawers saves pinned identifiers, custom groups, rooms, manual assignments and the last group selection on this Mac. Grouping leaves the original Apple Shortcuts folders unchanged. Selecting a tile runs your shortcut through the macOS shortcuts command. Drawers discards command output. Your shortcut can access other apps, services and devices according to its actions and permissions.</p></section><section id="terminal"><h2>Shell and clipboard</h2><p>The terminal runs under your user account. Pasting or dropping files passes paths to the running program. Images without a path may be stored as temporary PNGs until normal quit. A crash can leave these files in your Mac’s temporary directory.</p><p>Your shell can save history. Commands, shell startup scripts and other apps can read files, contact services and transmit data according to their own permissions and settings. Review pasted text and the destination before sharing sensitive files.</p></section><section id="web"><h2>Website and support</h2><p>This site uses GitHub Pages. It loads no third-party analytics or remote fonts. The interactive preview uses example content and runs no shell commands. GitHub hosts the downloads and public issues and handles requests under its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>. Keep personal information out of issue reports.</p></section></article></div></div></main>
-<footer class="wrap"><div><a class="brand" href="../"><img width="42" height="42" src="../assets/drawers.png" alt="">Drawers</a><p>Made by Doug Hatcher · <a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a></p></div>
-<nav aria-label="More"><a href="../guide/">Guide</a><a href="../privacy/" aria-current="page">Privacy</a><a href="https://github.com/doughatcher/drawers/issues">Support <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav></footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Privacy and permissions · Drawers</title>
+    <meta
+      name="description"
+      content="Grant access as you turn on features. The Mac drawer can run locally, and each connected control has its own requirements."
+    />
+    <meta name="theme-color" content="#090b15" />
+    <link rel="canonical" href="https://drawers.doughatcher.com/privacy/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drawers" />
+    <meta property="og:title" content="Privacy and permissions · Drawers" />
+    <meta
+      property="og:description"
+      content="Grant access as you turn on features. The Mac drawer can run locally, and each connected control has its own requirements."
+    />
+    <meta property="og:image" content="https://drawers.doughatcher.com/assets/social.png" />
+    <meta property="og:url" content="https://drawers.doughatcher.com/privacy/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../assets/drawers.png" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="reading">
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap row">
+        <a href="../" class="brand"
+          ><img width="38" height="38" src="../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Main">
+          <a href="../guide/">Guides</a><a class="versions" href="../releases/">Releases</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap book">
+        <div class="head">
+          <small><a href="../guide/">Guides</a>　 /　 Privacy</small>
+          <h1>Privacy and permissions</h1>
+          <p>
+            Grant access as you turn on features. The Mac drawer can run locally, and each connected control
+            has its own requirements.
+          </p>
+        </div>
+
+        <div class="layout">
+          <aside>
+            <nav aria-label="On this page">
+              <small>On this page</small><a href="#window">Window and display access</a
+              ><a href="#local">Local files and shortcuts</a><a href="#watch">Location, music and calendar</a
+              ><a href="#network">Private network and cameras</a><a href="#web">This website</a
+              ><a class="return" href="../guide/"
+                >All guides
+                <svg
+                  class="ic"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16m-7-7 7 7-7 7" /></svg
+              ></a>
+            </nav>
+          </aside>
+          <article>
+            <section id="window">
+              <h2>Window and display access</h2>
+              <p>
+                Accessibility lets Drawers position a selected app and track its window. Approvals can be
+                app-specific. Embedded shells work without Accessibility. The shortcut recorder listens for
+                local keystrokes only while recording.
+              </p>
+              <p>
+                Glass reveal and Instant need no window capture. With Screen Recording permission, Codex slide
+                can hold a still of the focused window, including the last visible chat, in memory for one
+                reopening or up to two minutes. It is never written to disk or uploaded by Drawers. Choose
+                another transition to discard it.
+              </p>
+              <p>
+                The optional edge matching samples a two-point strip near the bottom of the menu bar and keeps
+                a gradient in memory. Wallpaper tint may use a local thumbnail. Turn off edge matching
+                separately and revoke Screen Recording in System Settings to disable capture.
+              </p>
+            </section>
+            <section id="local">
+              <h2>Local files and shortcuts</h2>
+              <p>
+                The Mac stores preferences, recovery information, pins, group assignments and any file-access
+                bookmark locally. Hiding icons changes persistent Control Center preferences.
+                <a href="../guide/mac/#recovery">Restore them before uninstalling.</a>
+              </p>
+              <p>
+                Shell commands run as your user. Dropped files insert paths. Pasted pixel images can create
+                temporary PNGs removed on a normal quit. Apple Shortcuts and apps you launch can request
+                permissions or contact outside services.
+              </p>
+            </section>
+            <section id="watch">
+              <h2>Location, music and calendar</h2>
+              <p>
+                A parking reminder uses a recent device location to request a one-time exit alert. Coordinates
+                stay off the bridge. Sending a lock command always requires an explicit action. Notifications,
+                location, calendar and playback hints are optional.
+              </p>
+              <p>
+                When opted in, iPhone can send a recent playback hint without song details. The Watch face can
+                show the next event time without the title. Change these choices in Drawers and the device’s
+                privacy settings.
+              </p>
+            </section>
+            <section id="network">
+              <h2>Private network and cameras</h2>
+              <p>
+                Paired devices contact the configured service over pinned HTTPS. The bridge stores a
+                credential fingerprint and a list of grants for each device. Secrets stay outside the menu
+                file. A lost device can be revoked separately. The optional guest game link works over HTTP on
+                your local network.
+              </p>
+              <p>
+                HomeKit handles the front door separately. A configured Nest preview passes images through
+                your local service on demand. Drawers does not record video. The relay releases the last frame
+                after about four seconds without viewers. Check Google and Home Assistant for their own
+                recording and retention settings. Vehicle controls may contact the manufacturer’s service.
+              </p>
+            </section>
+            <section id="web">
+              <h2>This website</h2>
+              <p>
+                GitHub Pages serves this site, including the tour, screenshots and captions. The site adds no
+                analytics scripts or advertising cookies. See
+                <a
+                  href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+                  >GitHub’s privacy statement</a
+                >. Public examples use sample data and an illustrated Mac session.
+              </p>
+            </section>
+            <div class="help">
+              <strong>Still stuck?</strong>
+              <a href="https://github.com/doughatcher/drawers/issues">Open an issue on GitHub</a> with your OS
+              and Drawers versions. Remove personal details, screenshots of chats and any credentials first.
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a href="../" class="brand"
+          ><img width="38" height="38" src="../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Footer">
+          <a href="../guide/">Guides</a><a href="../releases/">Releases</a><a href="../privacy/">Privacy</a
+          ><a href="https://github.com/doughatcher/drawers/issues">Support</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+      <div class="wrap row fine">
+        <a href="https://doughatcher.com/">Made by Doug Hatcher</a
+        ><a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a>
+      </div>
+    </footer>
+  </body>
+</html>

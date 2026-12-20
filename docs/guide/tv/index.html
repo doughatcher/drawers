@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Drawers on Apple TV · Drawers</title>
+    <meta
+      name="description"
+      content="Pick a card from the Home Screen and use the Siri Remote to review actions. An enrolled TV can talk to your private bridge directly."
+    />
+    <meta name="theme-color" content="#090b15" />
+    <link rel="canonical" href="https://drawers.doughatcher.com/guide/tv/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drawers" />
+    <meta property="og:title" content="Drawers on Apple TV · Drawers" />
+    <meta
+      property="og:description"
+      content="Pick a card from the Home Screen and use the Siri Remote to review actions. An enrolled TV can talk to your private bridge directly."
+    />
+    <meta property="og:image" content="https://drawers.doughatcher.com/assets/social.png" />
+    <meta property="og:url" content="https://drawers.doughatcher.com/guide/tv/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../../assets/drawers.png" />
+    <link rel="stylesheet" href="../../style.css" />
+  </head>
+  <body class="reading">
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Main">
+          <a href="../../guide/">Guides</a><a class="versions" href="../../releases/">Releases</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap book">
+        <div class="head">
+          <small><a href="../../guide/">Guides</a>　 /　 tvOS preview</small>
+          <h1>Drawers on Apple TV</h1>
+          <p>
+            Pick a card from the Home Screen and use the Siri Remote to review actions. An enrolled TV can
+            talk to your private bridge directly.
+          </p>
+        </div>
+
+        <div class="layout">
+          <aside>
+            <nav aria-label="On this page">
+              <small>On this page</small><a href="#start">Start with a sample</a
+              ><a href="#inputs">Choose an input</a><a href="#door">Check the front door</a
+              ><a href="#car">Review a car request</a><a href="#game">Play together</a
+              ><a class="return" href="../../guide/"
+                >All guides
+                <svg
+                  class="ic"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16m-7-7 7 7-7 7" /></svg
+              ></a>
+            </nav>
+          </aside>
+          <article>
+            <section id="start">
+              <h2>Start with a sample</h2>
+              <p>
+                Follow <a href="../#build">Build a companion preview</a>. Choose <b>DrawersTV</b> and a tvOS
+                26 or later destination. Use <code>-fixture</code> in a Debug simulator for a sample home. The
+                examples here use a Tucson and a living room. For your own equipment, adapt the settings and
+                <a href="../bridge/">pair this device</a>.
+              </p>
+              <figure class="">
+                <img
+                  loading="lazy"
+                  src="../../assets/tv.webp"
+                  alt="TV showing vehicle, Living Room and At Home cards"
+                />
+                <figcaption>Siri Remote focus highlights the current control.</figcaption>
+              </figure>
+              <p>
+                Keep Drawers in the top row of the Home Screen. Highlight it, press Up and select Front Door,
+                Tucson, Living Room or Tic-tac-toe. Top Shelf uses static artwork. Selecting a card opens
+                Drawers without sending commands or showing private readings on the Home Screen.
+              </p>
+            </section>
+            <section id="inputs">
+              <h2>Choose an input</h2>
+              <p>
+                Use the remote to move to Steam or Switch. Select the tile, read the request and choose
+                whether to continue within 30 seconds. Cancel has initial focus. In the example setup a
+                desktop receiver attempts to pause Apple TV and selects HDMI 2 or HDMI 3. TV off requests
+                power off if the TV is on.
+              </p>
+              <p>
+                The input tiles can disappear if the receiver disconnects. Check its service and refresh. A
+                successful script receipt cannot verify what the display is showing. The TV uses known actions
+                on the bridge and cannot run arbitrary iPhone shortcuts.
+              </p>
+            </section>
+            <section id="door">
+              <h2>Check the front door</h2>
+              <figure class="">
+                <img
+                  loading="lazy"
+                  src="../../assets/door.webp"
+                  alt="Front Door preview with a lock and doorbell"
+                />
+                <figcaption>
+                  The example lock uses Apple Home. The doorbell connects through Home Assistant.
+                </figcaption>
+              </figure>
+              <p>
+                For a lock, adapt <code>Shared/EntranceModel.swift</code> to the exact home, room and
+                accessory. Allow Apple Home on the TV. Select Lock or Unlock, read the prompt and confirm. If
+                the state has changed, check again before proceeding.
+              </p>
+              <aside class="note">
+                Anyone with the remote can attempt a confirmed action under the TV’s permissions. The
+                confirmation prevents accidental presses and does not verify who is holding the remote.
+              </aside>
+              <p>
+                For a Nest doorbell,
+                <a href="https://www.home-assistant.io/integrations/nest/"
+                  >link the owner’s Google account in Home Assistant</a
+                >
+                and follow the <a href="../bridge/#camera">camera adapter setup</a>. Select Watch for a silent
+                sequence of images lasting up to two minutes. Choose Stop video or leave the screen to clear
+                the preview.
+              </p>
+            </section>
+            <section id="car">
+              <h2>Review a car request</h2>
+              <p>
+                Choose Status for the latest stored reading. In the reference integration Warm and Cool
+                request five minutes at 74°F and 68°F. Stop ends the climate session. Lock requests vehicle
+                locking. There is no vehicle unlock or location button on TV.
+              </p>
+              <aside class="note">
+                <strong>Before using vehicle controls</strong>Climate control can start the engine. Use it
+                only outdoors where it is safe to start, never in a garage. Check the vehicle if delivery is
+                uncertain.
+                <a href="https://www.cdc.gov/carbon-monoxide/about/index.html">Read the CDC guidance</a>.
+              </aside>
+              <p>
+                You can leave the screen while a request is pending. Only a newer reading can verify a change.
+                If delivery is uncertain, check Status and the vehicle. Drawers will not resend a command on
+                its own.
+              </p>
+            </section>
+            <section id="game">
+              <h2>Play together</h2>
+              <p>
+                Choose Tic-tac-toe and pass the remote, or let the other player scan the game code on the same
+                trusted network to play O. A new game, a bridge restart or two hours ends the invitation. Keep
+                the guest link private.
+              </p>
+              <p><a href="../bridge/#layout">Edit the TV menu and restore earlier versions</a>.</p>
+            </section>
+            <div class="help">
+              <strong>Still stuck?</strong>
+              <a href="https://github.com/doughatcher/drawers/issues">Open an issue on GitHub</a> with your OS
+              and Drawers versions. Remove personal details, screenshots of chats and any credentials first.
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a href="../../" class="brand"
+          ><img width="38" height="38" src="../../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Footer">
+          <a href="../../guide/">Guides</a><a href="../../releases/">Releases</a
+          ><a href="../../privacy/">Privacy</a
+          ><a href="https://github.com/doughatcher/drawers/issues">Support</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+      <div class="wrap row fine">
+        <a href="https://doughatcher.com/">Made by Doug Hatcher</a
+        ><a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a>
+      </div>
+    </footer>
+  </body>
+</html>

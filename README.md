@@ -3,13 +3,14 @@
 <h1 align="center">Drawers</h1>
 
 <p align="center">A familiar set of controls for Mac, iPhone, iPad, Apple Watch and Apple TV.<br>
-<a href="https://doughatcher.github.io/drawers/">Homepage</a> ·
-<a href="https://doughatcher.github.io/drawers/guide/">Guide</a> ·
+<a href="https://drawers.doughatcher.com/">Homepage</a> ·
+<a href="https://drawers.doughatcher.com/tour/">Watch the tour</a> ·
+<a href="https://drawers.doughatcher.com/guide/">Guide</a> ·
 <a href="https://github.com/doughatcher/drawers/releases">Releases</a> ·
 <a href="https://github.com/doughatcher/drawers/issues">Support</a> ·
-<a href="https://doughatcher.github.io/drawers/privacy/">Privacy</a></p>
+<a href="https://drawers.doughatcher.com/privacy/">Privacy</a></p>
 
-[![Interactive preview of the split terminal, drawer tabs and menu bar](docs/assets/social.png)](https://doughatcher.github.io/drawers/#demo)
+[![Drawers on Mac, iPhone, iPad and Apple Watch. Watch the narrated tour of all five screens.](docs/assets/social.png)](https://drawers.doughatcher.com/tour/)
 
 ## Getting started
 
@@ -53,11 +54,11 @@ If macOS asks for Accessibility, allow Drawers to control **ChatGPT** and any ot
 
 Enable **Drawers Settings → Show Shortcuts tab**. Open the drawer and click **Shortcuts** beside Terminal. Control–Shift–Space cycles through all enabled tabs. Turning off Shortcuts leaves your pins in place and restores the two-tab layout.
 
-The local 1.8 build opens **Controls** first. A paired Mac can show the latest available Tucson reading, review climate and lock requests, switch inputs and open a doorbell preview. Front Door opens Apple Home on the Mac. Quick Launch includes Dot, a new Codex session, Music and Desktop. See [home service setup](Start/README.md) and [the roadmap](Start/ROADMAP.md).
+Drawers 1.8 opens **Controls** first. A paired Mac can show the latest available Tucson reading, review climate and lock requests, switch inputs and open a doorbell preview. Front Door opens Apple Home on the Mac. Quick Launch includes Dot, a new Codex session, Music and Desktop. See [home service setup](Start/README.md) and [the roadmap](Start/ROADMAP.md).
 
 Choose **All Shortcuts** to search by name across your library. Click a tile to run it. Use its **…** menu or right-click to pin it or choose **Move to**. Choose **Automatic** to follow the folder and name again. Pins stay at the top of All Shortcuts.
 
-Drawers 1.7 reads your Car, Tucson, Desktop and lighting folders. Lighting actions with a room name appear under that room and in **All lights**. A Tucson folder gets a Hampton Grey illustration. The illustration in All Shortcuts is decorative. Status in Controls comes from a paired home service.
+Drawers reads your Car, Tucson, Desktop and lighting folders. Lighting actions with a room name appear under that room and in **All lights**. A Tucson folder gets a Hampton Grey illustration. The illustration in All Shortcuts is decorative. Status in Controls comes from a paired home service.
 
 Use **+** beside Groups or Lighting to create a group or room. Use **+** beside its title to move shortcuts into it. Right-click a group you created to rename or remove it. Removing a group restores automatic sorting and keeps its shortcuts. In narrow drawers use the sidebar button to switch groups and add new ones.
 

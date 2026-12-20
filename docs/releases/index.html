@@ -1,25 +1,202 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Releases · Drawers</title><meta name="description" content="Download the direct Mac build and check what changed. Save your terminal work before updating.">
-<link rel="canonical" href="https://doughatcher.github.io/drawers/releases/"><link rel="icon" href="../assets/drawers.png">
-<meta property="og:title" content="Releases · Drawers"><meta property="og:description" content="Download the direct Mac build and check what changed. Save your terminal work before updating.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://doughatcher.github.io/drawers/releases/">
-<meta property="og:image" content="https://doughatcher.github.io/drawers/assets/social.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../style.css">
-</head>
-<body><a class="skip" href="#main">Skip to content</a><header class="wrap"><a class="brand" href="../"><img width="42" height="42" src="../assets/drawers.png" alt="">Drawers</a>
-<nav aria-label="Primary"><a href="../guide/">Guide</a><a href="../releases/" aria-current="page">Releases</a><a href="https://github.com/doughatcher/drawers">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav></header>
-<main id="main"><div class="wrap reading"><div class="intro"><h1>Releases</h1><p>Download the direct Mac build and check what changed. Save your terminal work before updating.</p></div>
-    <div class="columns"><aside><nav aria-label="On this page"><a href="#v1-5-0">Drawers 1.5.0</a><a href="#verify">Verify your download</a></nav></aside>
-    <article class="article"><section id="v1-5-0"><h2>Drawers 1.5.0</h2><p>First public release · Apple silicon · macOS 27 or later</p>
-<a class="primary" href="https://github.com/doughatcher/drawers/releases/download/v1.5.0/Drawers-1.5.0-mac-arm64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download for Mac</a><p>Developer ID signed and notarized by Apple. <a href="https://github.com/doughatcher/drawers/releases/tag/v1.5.0">Files and source on GitHub</a></p>
-<ul><li>Pair one Mac app with an embedded shell. Switch without restarting your sessions.</li>
-<li>Drag the bottom to resize or pull either side for matching margins. A lighter frosted frame and soft shadow follow the drawer.</li>
-<li>Use multiple terminal tabs and split panes. Right-click for editing and search, or drop images and files to insert paths.</li>
-<li>Hide selected menu bar icons with a light click. Force Click or Option-click to toggle the drawer.</li></ul>
-<p>Read the <a href="../guide/">guide</a> for Accessibility permissions, app-wide hiding and icon recovery.</p></section><section id="verify"><h2>Verify your download</h2><p>Save the ZIP and <a href="https://github.com/doughatcher/drawers/releases/download/v1.5.0/SHA256SUMS.txt">SHA256SUMS.txt</a> in the same directory. Run this in that directory.</p><pre><code>shasum -a 256 -c SHA256SUMS.txt</code></pre><p>The result should show the downloaded filename and <strong>OK</strong>.</p></section></article></div></div></main>
-<footer class="wrap"><div><a class="brand" href="../"><img width="42" height="42" src="../assets/drawers.png" alt="">Drawers</a><p>Made by Doug Hatcher · <a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a></p></div>
-<nav aria-label="More"><a href="../guide/">Guide</a><a href="../privacy/">Privacy</a><a href="https://github.com/doughatcher/drawers/issues">Support <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav></footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Releases · Drawers</title>
+    <meta
+      name="description"
+      content="Drawers 1.8.0 is the first release with source for all five screens. The ready-to-run download is for Mac."
+    />
+    <meta name="theme-color" content="#090b15" />
+    <link rel="canonical" href="https://drawers.doughatcher.com/releases/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drawers" />
+    <meta property="og:title" content="Releases · Drawers" />
+    <meta
+      property="og:description"
+      content="Drawers 1.8.0 is the first release with source for all five screens. The ready-to-run download is for Mac."
+    />
+    <meta property="og:image" content="https://drawers.doughatcher.com/assets/social.png" />
+    <meta property="og:url" content="https://drawers.doughatcher.com/releases/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../assets/drawers.png" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="reading">
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap row">
+        <a href="../" class="brand"
+          ><img width="38" height="38" src="../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Main">
+          <a href="../guide/">Guides</a><a class="versions" href="../releases/">Releases</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap book">
+        <div class="head">
+          <small><a href="../guide/">Guides</a>　 /　 Downloads</small>
+          <h1>Releases</h1>
+          <p>
+            Drawers 1.8.0 is the first release with source for all five screens. The ready-to-run download is
+            for Mac.
+          </p>
+          <a
+            class="btn white"
+            href="https://github.com/doughatcher/drawers/releases/download/v1.8.0/Drawers-1.8.0-mac-arm64.zip"
+            ><svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M16.8 1c.1 1.3-.5 2.8-1.4 3.8-.9 1-2.2 1.8-3.5 1.7-.2-1.3.5-2.7 1.4-3.7C14.2 1.8 15.7 1 16.8 1ZM20.5 8.6c-3.7 2-3 7.1.6 8.4-.5 1.5-1.2 2.9-2.2 4.1-.9 1.2-1.9 2.3-3.4 2.2-1.4 0-1.9-.9-3.7-.9-1.7 0-2.4.9-3.7.9-1.4 0-2.5-1.3-3.5-2.6-3-4.3-4.2-10.2-.2-13.1C6.7 6 8.9 6.5 10.5 7.2c1.1.5 1.5.5 2.6.1 2.4-1.1 5.3-1.4 7.4 1.3Z"
+              />
+            </svg>
+            Download for Mac</a
+          >
+        </div>
+
+        <div class="layout">
+          <aside>
+            <nav aria-label="On this page">
+              <small>On this page</small><a href="#current">Drawers 1.8.0</a
+              ><a href="#verify">Verify the download</a><a href="#update">Update from an earlier build</a
+              ><a class="return" href="../guide/"
+                >All guides
+                <svg
+                  class="ic"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16m-7-7 7 7-7 7" /></svg
+              ></a>
+            </nav>
+          </aside>
+          <article>
+            <section id="current">
+              <h2>Drawers 1.8.0</h2>
+              <p>
+                Bring down your selected app, switch to a persistent split terminal and open the optional
+                Controls view. The frosted frame follows wallpaper changes and reconnects when you return to
+                the app.
+              </p>
+              <p>
+                Build iPhone, iPad, Apple Watch and Apple TV previews in Xcode. The project includes a sample
+                home, parking reminders, Top Shelf and a private bridge for supported equipment.
+              </p>
+              <p>
+                <a href="https://github.com/doughatcher/drawers/releases/tag/v1.8.0">Release on GitHub</a> ·
+                <a href="https://github.com/doughatcher/drawers/archive/refs/tags/v1.8.0.zip">Source ZIP</a> ·
+                <a href="../guide/#build">Build guide</a>
+              </p>
+            </section>
+            <section id="verify">
+              <h2>Verify the download</h2>
+              <p>
+                Save the
+                <a
+                  href="https://github.com/doughatcher/drawers/releases/download/v1.8.0/Drawers-1.8.0-mac-arm64.zip"
+                  >Mac ZIP</a
+                >
+                and
+                <a href="https://github.com/doughatcher/drawers/releases/download/v1.8.0/SHA256SUMS.txt"
+                  >SHA256SUMS.txt</a
+                >
+                in the same directory. Open Terminal in that directory and run the following.
+              </p>
+              <pre><code>shasum -a 256 -c SHA256SUMS.txt</code></pre>
+              <p>
+                Look for OK beside the ZIP. The SHA-256 for the signed, notarized Apple silicon archive is
+              </p>
+              <pre><code>840c104075d1cc2b28f0fcc73310cc3f42e0fe19d37e1bccab5024ea2b4a3320</code></pre>
+            </section>
+            <section id="update">
+              <h2>Update from an earlier build</h2>
+              <p>
+                Save shell work, reveal hidden icons and quit normally. Replace the app in Applications and
+                reopen it. Review permissions if the signing identity changed.
+                <a href="../guide/mac/#recovery">Recovery guide</a>
+              </p>
+              <p>
+                <a href="https://github.com/doughatcher/drawers/releases">Browse all GitHub releases</a>,
+                including the earlier Mac-only version.
+              </p>
+            </section>
+            <div class="help">
+              <strong>Still stuck?</strong>
+              <a href="https://github.com/doughatcher/drawers/issues">Open an issue on GitHub</a> with your OS
+              and Drawers versions. Remove personal details, screenshots of chats and any credentials first.
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a href="../" class="brand"
+          ><img width="38" height="38" src="../assets/drawers.png" alt="" />Drawers</a
+        >
+        <nav aria-label="Footer">
+          <a href="../guide/">Guides</a><a href="../releases/">Releases</a><a href="../privacy/">Privacy</a
+          ><a href="https://github.com/doughatcher/drawers/issues">Support</a
+          ><a href="https://github.com/doughatcher/drawers"
+            >GitHub
+            <svg
+              class="ic"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </div>
+      <div class="wrap row fine">
+        <a href="https://doughatcher.com/">Made by Doug Hatcher</a
+        ><a href="https://github.com/doughatcher/drawers/blob/main/LICENSE">MIT license</a>
+      </div>
+    </footer>
+  </body>
+</html>
