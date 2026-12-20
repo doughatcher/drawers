@@ -1,0 +1,359 @@
+import AppKit
+import ApplicationServices
+
+extension AXUIElement {
+    func read(_ key: String) -> CFTypeRef? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(self, key as CFString, &value) == .success else { return nil }
+        return value
+    }
+    func element(_ key: String) -> AXUIElement? {
+        guard let value = read(key), CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
+        return (value as! AXUIElement)
+    }
+    func flag(_ key: String) -> Bool { read(key) as? Bool == true }
+    func settable(_ key: String) -> Bool {
+        var ok: DarwinBoolean = false
+        return AXUIElementIsAttributeSettable(self, key as CFString, &ok) == .success && ok.boolValue
+    }
+    @discardableResult func write(_ key: String, _ value: CFTypeRef) -> Bool {
+        AXUIElementSetAttributeValue(self, key as CFString, value) == .success
+    }
+    @discardableResult func perform(_ action: String) -> Bool {
+        AXUIElementPerformAction(self, action as CFString) == .success
+    }
+    var children: [AXUIElement] { read("AXChildren") as? [AXUIElement] ?? [] }
+    var rect: CGRect? {
+        guard let p = read("AXPosition"), let s = read("AXSize"),
+              CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(s) == AXValueGetTypeID() else { return nil }
+        var point = CGPoint.zero, size = CGSize.zero
+        guard AXValueGetValue(p as! AXValue, .cgPoint, &point),
+              AXValueGetValue(s as! AXValue, .cgSize, &size) else { return nil }
+        return CGRect(origin: point, size: size)
+    }
+    func resize(_ size: CGSize) {
+        var size = size
+        if let value = AXValueCreate(.cgSize, &size) { write("AXSize", value) }
+    }
+    func move(_ point: CGPoint) {
+        var point = point
+        if let value = AXValueCreate(.cgPoint, &point) { write("AXPosition", value) }
+    }
+    func place(_ frame: CGRect) {
+        if let rect, Layout.same(rect,frame) { return }
+        // Moving a large window to a smaller display can constrain its origin.
+        move(frame.origin)
+        resize(frame.size)
+        move(frame.origin)
+    }
+    var isCandidate: Bool {
+        guard read("AXRole") as? String == "AXWindow",
+              let role = read("AXSubrole") as? String,
+              ["AXStandardWindow", "AXUnknown"].contains(role),
+              let size = rect?.size, size.width >= 280, size.height >= 160 else { return false }
+        return flag("AXFullScreen") || flag("AXMinimized") || (settable("AXPosition") && settable("AXSize"))
+    }
+    var standardWindows: [AXUIElement] {
+        (read("AXWindows") as? [AXUIElement] ?? []).filter { $0.isCandidate }
+    }
+    // Invoke only the app's own enabled, named Terminal menu command.
+    // Never type into the focused window, even when the command is unavailable.
+    func openTerminal() -> Bool {
+        guard let bar = element("AXMenuBar") else { return false }
+        let headings = bar.children.filter { ["View","Terminal","Window","File"].contains($0.read("AXTitle") as? String ?? "") }
+        for heading in headings {
+            for item in heading.children.first?.children ?? [] {
+                guard let title = item.read("AXTitle") as? String,
+                      ["Open Terminal","Show Terminal","New Terminal","Toggle Terminal"].contains(title),
+                      item.flag("AXEnabled") else { continue }
+                return item.perform("AXPress")
+            }
+        }
+        return false
+    }
+}
+
+struct Session {
+    let app: NSRunningApplication
+    let window: AXUIElement
+    let original: CGRect
+    let returnTo: NSRunningApplication?
+    var root: AXUIElement { AXUIElementCreateApplication(app.processIdentifier) }
+    var valid: Bool { !app.isTerminated && window.rect != nil }
+    var focused: Bool {
+        guard app.isActive, let focus = root.element("AXFocusedWindow") else { return false }
+        return CFEqual(window, focus)
+    }
+}
+
+final class WindowDrawer {
+    let bundleID: String
+    init(bundleID: String = "com.openai.codex", chrome: DrawerChrome = DrawerChrome()) {
+        self.bundleID = bundleID
+        self.chrome = chrome
+    }
+    var report: (String) -> Void = { _ in }
+    private var current: Session?
+    private var parked: Session?
+    let chrome: DrawerChrome
+    private let reveal = Reveal()
+    private var tracker: Timer?
+    private var lastFrame: CGRect?
+    private var opening = false
+    private var changingTabs = false
+    var isPresented: Bool { current != nil && !hiding }
+    private var generation = 0
+    private var hiding = false
+    private var lastShow: TimeInterval = 0
+    private var preferences: UserDefaults { .standard }
+    private var animate: Bool {
+        preferences.bool(forKey: "animate") && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+    private var target: CGRect? { Layout.target(percentage: preferences.integer(forKey: "height")) }
+
+    func toggle(terminal: Bool = false, showOnly: Bool = false, switching: Bool = false) {
+        changingTabs = switching
+        generation += 1
+        reveal.cancel()
+        if opening && !showOnly && !terminal {
+            opening = false
+            if let s = current, s.app.isHidden { parked = s; current = nil }
+            return
+        }
+        opening = false
+        if let s = current, s.valid, s.focused, !terminal, !showOnly, !hiding {
+            hide(manual: true)
+            return
+        }
+        hiding = false
+        let token = generation
+        let previous = NSWorkspace.shared.frontmostApplication
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first {
+            find(app, previous, token, terminal, attempts: 0)
+        } else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+            launch(url, previous, token, terminal)
+        } else { report("Couldn’t find that app. Choose another app for the first tab.") }
+    }
+
+    private func launch(_ url: URL, _ previous: NSRunningApplication?, _ token: Int, _ terminal: Bool) {
+        NSWorkspace.shared.openApplication(at: url, configuration: .init()) { [weak self] app, _ in
+            DispatchQueue.main.async {
+                guard let self, token == self.generation else { return }
+                if let app { self.find(app, previous, token, terminal, attempts: 1) }
+                else { self.report("Couldn’t launch the selected app.") }
+            }
+        }
+    }
+
+    private func find(_ app: NSRunningApplication, _ previous: NSRunningApplication?, _ token: Int,
+                      _ terminal: Bool, attempts: Int) {
+        guard token == generation, let frame = target else { return }
+        let root = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(root, 0.35)
+        // Hidden apps can omit AXWindows. Reuse our retained handle without
+        // bringing a previously sized window onscreen, even for a single frame.
+        if let s = parked, s.app == app, app.isHidden, s.valid, !s.window.flag("AXFullScreen") {
+            show(Session(app:app,window:s.window,original:s.original,returnTo:previous == app ? s.returnTo : previous),
+                 frame:frame,token:token,terminal:terminal)
+            return
+        }
+        if app.isHidden { root.write("AXHidden", kCFBooleanFalse) }
+        let windows = root.standardWindows
+        let focused = root.element("AXFocusedWindow")
+        let active = windows.first { w in focused.map { CFEqual($0,w) } == true }
+        let existing = [current,parked].compactMap { $0 }.first { session in
+            session.app == app && windows.contains { CFEqual(session.window, $0) }
+        }
+        guard let w = existing?.window ?? active ?? windows.first(where: { !$0.flag("AXMinimized") }) ?? windows.first,
+              let original = w.rect else {
+            if attempts == 0 && parked?.valid != true, let url = app.bundleURL {
+                launch(url, previous, token, terminal)
+            } else if attempts < 36 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                    self?.find(app, previous, token, terminal, attempts: attempts + 1)
+                }
+            } else { report("No resizable window found. Allow Drawers to control this app in Accessibility, then open a normal window.") }
+            return
+        }
+        guard !w.flag("AXFullScreen") else {
+            report("Exit full screen before opening the drawer.")
+            return
+        }
+        let returning = previous?.bundleIdentifier == bundleID || previous == NSRunningApplication.current
+            ? existing?.returnTo : previous
+        let s = Session(app: app, window: w, original: current == nil ? original : existing?.original ?? original,
+                        returnTo: returning)
+        show(s,frame:frame,token:token,terminal:terminal)
+    }
+
+    private func show(_ s:Session, frame:CGRect, token:Int, terminal:Bool) {
+        let window = s.window
+        let root = s.root
+        let wasShown = current != nil && s.focused && !s.app.isHidden
+        current = s
+        parked = nil
+        lastShow = ProcessInfo.processInfo.systemUptime
+        if window.flag("AXMinimized") {
+            // Only relevant when the user previously minimized it in the Dock.
+            window.write("AXMinimized",kCFBooleanFalse)
+        }
+        let canMoveOffstage = s.app.isHidden || !s.app.isActive
+        if canMoveOffstage { window.place(frame) }
+        let previousApp = NSWorkspace.shared.frontmostApplication
+        let present = { [weak self] in
+            guard let self, token == self.generation else { return }
+            self.opening = false
+            if !canMoveOffstage { window.place(frame) }
+            if s.app.isHidden { root.write("AXHidden",kCFBooleanFalse) }
+            if !s.app.isActive {
+                root.write("AXFrontmost",kCFBooleanTrue)
+                s.app.activate(options:[])
+            }
+            window.write("AXMain",kCFBooleanTrue)
+            window.perform("AXRaise")
+            self.lastShow = ProcessInfo.processInfo.systemUptime
+            self.attach(s)
+            self.track(s)
+            // AppKit can finish unhiding a window a run-loop turn after AXHidden
+            // succeeds. Reassert focus only if the previous app is still in front.
+            DispatchQueue.main.asyncAfter(deadline:.now()+0.04) { [weak self] in
+                guard let self, self.generation == token, !s.app.isActive,
+                      NSWorkspace.shared.frontmostApplication == previousApp || NSApp.isActive else { return }
+                root.write("AXFrontmost",kCFBooleanTrue)
+                window.write("AXMain",kCFBooleanTrue)
+                window.perform("AXRaise")
+                s.app.activate(options:[])
+            }
+            if terminal {
+                DispatchQueue.main.asyncAfter(deadline:.now()+0.18) { [weak self] in
+                    guard let self, self.generation == token, s.focused else { return }
+                    if !s.root.openTerminal() {
+                        self.report("Open a local Codex chat, then press Control + ` to open its terminal.")
+                    }
+                }
+            }
+        }
+        if animate && !wasShown && !changingTabs {
+            opening = true
+            reveal.run(frame:frame,opening:true,swap:present)
+        } else { present() }
+    }
+
+    private func attach(_ s:Session) {
+        guard let rect = s.window.rect, !s.window.flag("AXFullScreen") else { chrome.hide(); return }
+        lastFrame = rect
+        var buttons: CGRect?
+        if preferences.bool(forKey:"coverControls") {
+            let rects = ["AXCloseButton","AXMinimizeButton","AXZoomButton"].compactMap { s.window.element($0)?.rect }
+            let group = rects.reduce(CGRect.null) { $0.union($1) }
+            // Never cover an inferred position, a toolbar action or document text.
+            if rects.count == 3 && group.width < 96 && group.height <= 28 &&
+                group.minX < rect.minX+48 && group.maxY < rect.minY+74 && rect.contains(group) {
+                buttons = group
+            }
+        }
+        chrome.show(rect,controls:buttons)
+    }
+
+    private func track(_ s:Session) {
+        tracker?.invalidate()
+        let tracker = Timer(timeInterval:0.23,repeats:true) { [weak self] timer in
+            guard let self, self.current != nil else { timer.invalidate(); return }
+            guard !self.hiding && !self.opening else { return }
+            guard !s.app.isTerminated, let rect = s.window.rect else {
+                self.chrome.hide()
+                self.current = nil
+                timer.invalidate()
+                return
+            }
+            if !s.focused || s.app.isHidden || s.window.flag("AXMinimized") || s.window.flag("AXFullScreen") {
+                if self.lastFrame != nil { self.chrome.hide(); self.lastFrame = nil }
+            } else if self.lastFrame != rect { self.attach(s) }
+        }
+        self.tracker = tracker
+        tracker.tolerance = 0.06
+        RunLoop.main.add(tracker,forMode:.common)
+    }
+
+    func focusChanged() {
+        guard let s = current, !opening, !hiding else { return }
+        if s.app.isActive {
+            if lastFrame == nil && s.focused { attach(s) }
+            return
+        }
+        chrome.hide()
+        lastFrame = nil
+        guard preferences.bool(forKey:"autoHide") else { return }
+        let token = generation
+        let delay = max(0.07,0.28 - (ProcessInfo.processInfo.systemUptime - lastShow))
+        DispatchQueue.main.asyncAfter(deadline:.now()+delay) { [weak self] in
+            guard let self, token == self.generation, !s.app.isActive, !self.hiding,
+                  NSWorkspace.shared.frontmostApplication != NSRunningApplication.current else { return }
+            self.hide(manual:false)
+        }
+    }
+
+    private func hide(manual:Bool, keepChrome:Bool = false) {
+        tracker?.invalidate()
+        guard let s = current, let rect = s.window.rect, !s.window.flag("AXFullScreen") else {
+            chrome.hide()
+            current = nil
+            return
+        }
+        generation += 1
+        let token = generation
+        hiding = true
+        let dismiss = { [weak self] in
+            guard let self, token == self.generation else { return }
+            if !keepChrome { self.chrome.hide() }
+            self.lastFrame = nil
+            self.current = nil
+            self.hiding = false
+            // Keep the last full-size frame while hidden. Neither the Dock nor
+            // the app's text layout participates in subsequent transitions.
+            if !s.app.isHidden && !s.window.flag("AXMinimized") {
+                if !s.root.write("AXHidden",kCFBooleanTrue) { s.app.hide() }
+            }
+            self.parked = s
+            if manual, let other = s.returnTo, !other.isTerminated, !other.isHidden, !other.isActive {
+                other.activate(options:[])
+            }
+        }
+        if manual && animate { reveal.run(frame:rect,opening:false,swap:dismiss) }
+        else { dismiss() }
+    }
+
+    func putAway(keepChrome:Bool = false) {
+        generation += 1
+        reveal.cancel()
+        opening = false
+        if current != nil { hide(manual:false,keepChrome:keepChrome) }
+    }
+
+    func restore() {
+        generation += 1
+        reveal.cancel()
+        tracker?.invalidate()
+        chrome.hide()
+        lastFrame = nil
+        opening = false
+        hiding = false
+        if let s = current ?? parked, s.valid, !s.window.flag("AXFullScreen") {
+            if current != nil || s.app.isHidden { s.window.place(s.original) }
+        }
+        current = nil
+        parked = nil
+    }
+
+    func refreshSize(_ requested:CGRect? = nil) {
+        guard let s = current, !hiding, !opening, s.valid, !s.window.flag("AXFullScreen"), let target = requested ?? self.target else { return }
+        s.window.place(target)
+        if s.focused { attach(s) }
+    }
+
+    func externalUnhide(_ app:NSRunningApplication) {
+        guard let s = parked, s.app == app, current == nil, !app.isHidden else { return }
+        if s.valid && !s.window.flag("AXFullScreen") { s.window.place(s.original) }
+        parked = nil
+    }
+}

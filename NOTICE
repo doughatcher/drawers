@@ -1,0 +1,5 @@
+Drawers is an independent project by Doug Hatcher. App and product names belong to their respective owners. No affiliation with Apple, OpenAI or Anthropic is implied.
+
+The menu bar inventory, layout, switch recovery and related tests incorporate portions of Hidden Bar from consolelabs/hidden and floweredao/hidden. See Resources/Hidden-Bar-LICENSE.txt and the copyright notices in those files.
+
+SwiftTerm provides terminal emulation and local PTYs. See Resources/SwiftTerm-LICENSE.txt. Package.resolved records the dependency revisions.

@@ -1,0 +1,88 @@
+<p align="center"><img src="docs/assets/drawers.png" width="112" height="112" alt=""></p>
+
+<h1 align="center">Drawers</h1>
+
+<p align="center">Bring an app and a split terminal down from your Mac menu bar.<br>
+<a href="https://doughatcher.github.io/drawers/">Homepage</a> ·
+<a href="https://doughatcher.github.io/drawers/guide/">Guide</a> ·
+<a href="https://github.com/doughatcher/drawers/releases">Releases</a> ·
+<a href="https://github.com/doughatcher/drawers/issues">Support</a> ·
+<a href="https://doughatcher.github.io/drawers/privacy/">Privacy</a></p>
+
+## Getting started
+
+Drawers is a free, MIT-licensed Mac menu bar utility. The direct build requires an Apple silicon Mac running macOS 27 or later. Download the ZIP from [Releases](https://github.com/doughatcher/drawers/releases), unzip it, and drag Drawers into Applications. Press **Control–Space** to open the drawer. **Control–Shift–Space** switches between your app and a built-in terminal.
+
+The first tab controls an existing app window using Accessibility. Hiding that tab hides all windows of that app. The optional icon feature changes macOS settings that persist outside Drawers. Read [recovery instructions](#hide-menu-bar-icons) before uninstalling. The terminal runs commands with your local user permissions.
+
+## Window tabs
+
+Open Drawers from Applications. A light click anywhere on its menu bar button reveals or hides your chosen icons. Force Click on a supported trackpad or Option-click to toggle the app drawer. Right-click and choose **Show Drawer Tabs** for the app picker. Click the bottom tabs to switch between your first app and Terminal.
+
+The first tab uses your existing ChatGPT window. Switch to Codex and choose a local chat first. The first tab menu also offers Claude, OpenCode and Choose Application. If Claude is missing, Get Claude opens its download page.
+
+**Terminal** opens a shell inside Drawers. It starts your account’s login shell in your home folder. Switching tabs or hiding the drawer keeps the shell, its scrollback and running programs alive. Command-C copies selected text, Command-V pastes and Control-C interrupts the foreground command. Type `exit` to end the current shell. Closing or exiting the last visible shell leaves the drawer open with a fresh prompt. Use Control–Space to put it away. A shell that exits while hidden stays closed until you reopen Terminal. Quitting Drawers ends all embedded sessions. Existing Apple Terminal windows are independent.
+
+| Shortcut | Action |
+| --- | --- |
+| Control–Space | Toggle the active drawer |
+| Control–Shift–Space | Switch between the two tabs |
+| Control–Option–T | Bring up Codex and request its integrated terminal |
+| Control–grave in Codex | Open the built-in terminal directly |
+| Option-click the chevron | Toggle the active drawer |
+| Right-click the menu bar button | Open controls, restore window size, or quit |
+
+In **Drawers Settings**, click the shortcut on the right and press a new combination including Control, Option or Command. Escape cancels. Use the menu beside a shortcut to turn it off or restore the default. The original Control–Option–grave combination is also available for Toggle drawer.
+
+If macOS asks for Accessibility, allow Drawers to control **ChatGPT** and any other app you select for the first tab. The embedded shell works without Accessibility access. With app-specific access, macOS may ask for approval the first time you use each app. You can review access in System Settings → Privacy & Security → Accessibility. The status in Drawers reports general Accessibility availability. Permission to control one app does not imply permission to control another.
+
+## Terminal tabs and splits
+
+Click **Terminal** along the bottom to expand its glass pill. Click the label again to collapse or reopen the tab browser. Use **+** for a new shell tab. Each tab remembers its own panes, divider positions and keyboard focus. When the tab list fills up, use the down arrow to choose from all open tabs.
+
+Click a pane to focus it. The two split buttons beside **+** open a shell to the right or below the focused pane. You can split again in either direction and drag dividers. A split button dims when its pane is too small. The **×** inside the selected tab closes that tab. When there are multiple panes, the **×** at the far right closes just the focused pane.
+
+| In Terminal | Action |
+| --- | --- |
+| ⌘T | New terminal tab |
+| ⌘D | Split right |
+| ⇧⌘D | Split below |
+| ⌘[ or ⌘] | Previous or next pane |
+| ⌃Tab or ⇧⌃Tab | Next or previous terminal tab |
+| ⌘1 through ⌘9 | Select a tab by position |
+| ⌘W | Close the focused pane |
+| ⇧⌘W | Close the entire terminal tab |
+
+Each new tab starts in your home folder. A split inherits the working directory when the shell reports a local directory, otherwise it starts in your home folder too. The drawer asks before closing a whole tab with several panes or a pane with a detected foreground job.
+
+## Appearance and motion
+
+The drawer uses 75% of the usable screen under the pointer by default. Drag the bottom edge to resize it from 35% to 100%. Your choice carries over to both tabs. You can also adjust the height in settings. The frame and bottom tab bar use a light, frosted material tinted with the cream from the menu bar. The cream tint fades toward the rounded lower corners. The full backdrop blur continues behind the tabs so wallpaper colors show through with soft edges. The active tab uses a Liquid Glass highlight that slides between the labels. The shell has its own dark translucent background. The frame leaves the chat and terminal text clear. macOS Reduce Transparency switches the cream tint to a solid fill.
+
+**Glass reveal** slides the terminal surface, frame and tab controls together. Codex and other external apps use a darker glass reveal with a crossfade. Their windows stay at their final size between uses. **Instant** skips the transition, as does macOS Reduce Motion. Drawers does not record the display or animate screenshots. An app you manually minimized may still show the Dock’s animation the first time you restore it.
+
+**Cover traffic lights until hover** is on by default. When macOS reports the positions of the three window controls, a cover hides them until you move your pointer over that corner. If an app does not identify all three controls, Drawers leaves them visible. Turn the setting off to show the controls permanently.
+
+**Window behavior.** Hiding the first tab hides the entire selected app, including its other windows, without minimizing or closing any of them. The Terminal tab uses the same frame and footer as the first tab. The drawer keeps its full size while hidden. Use the Dock to return to ordinary window mode, or choose Restore Window Size from the chevron’s context menu. Quitting Drawers restores the original frame. Full-screen windows stay untouched. If macOS changes Spaces, consider the app’s Dock menu → Options → Assign To → All Desktops.
+
+Control–Option–T is a separate shortcut for the terminal built into Codex. It uses an enabled English menu command, so it depends on ChatGPT's mode, menu and language. It never types a command into the shell.
+
+## Hide menu bar icons
+
+1. Right-click the chevron and select **Choose Icons**. If the file picker opens, select **group.com.apple.controlcenter.plist** in the folder shown and click Allow. This grants access to the Control Center app list.
+2. Choose **Selected apps** to check individual apps by name. This works with app-specific Accessibility access. Alternatively, use **Left of chevron** and hold Command to drag icons into place while expanded. Position-based hiding depends on Drawers being able to read those apps’ icon locations.
+3. Click **Save**. Click the chevron to hide or show that group. Use one icon manager at a time. A change can take a moment to appear.
+
+Drawers changes the selected apps’ **Allow in the Menu Bar** switches. Icons owned by the same app can hide together. Apple system items are excluded. Opening Choose Icons while collapsed restores the switches before editing. If Remember hidden icons at launch is on, the last collapsed state is reapplied at startup.
+
+**Recovery.** These switches persist in macOS. Drawers records their prior values before writing, verifies the change and restores the switches on expansion or normal quit. After a crash or force-quit, reopen Drawers to recover. If access has been revoked, reselect the file or turn the affected apps back on under System Settings → Menu Bar. To uninstall, show icons, disable Open at Login, quit Drawers, and remove it from Accessibility before deleting it.
+
+## Development
+
+Use Xcode with the macOS 27 SDK. Swift Package Manager fetches the pinned dependencies on the first build. Run `swift test` and `./build.sh`. The output is `.build/Drawers.app`. Set SIGN_IDENTITY to an Apple Development signing identity to keep a stable local signature. Without it, the script signs ad hoc. Changing the signing identity may require approval again. Local builds use your own signature. Public binaries are distributed through GitHub Releases.
+
+Drawers has no updater, network service, screen capture or key logger. The shortcut recorder receives local key presses only while recording. The app stores choices, recovery information and any file access bookmark locally. The optional icon controls rely on an undocumented Control Center preferences format that can change in future macOS versions.
+
+The layout and inventory code are adapted from [Hidden Bar v1.11.2](https://github.com/consolelabs/hidden/tree/af0f151cc84988b0a3606465d312b7d0ab8ce3d8). The menu bar switch and recovery code and tests are adapted from [floweredao/hidden](https://github.com/floweredao/hidden/tree/632e64e82e2f47ff7e86bb6dd9f6a468cb762e53). Their [MIT license](Resources/Hidden-Bar-LICENSE.txt) is included in the app and source.
+
+The embedded terminal uses [SwiftTerm 1.99.6](https://github.com/migueldeicaza/SwiftTerm/tree/v1.99.6). Its [MIT license](Resources/SwiftTerm-LICENSE.txt) is included in the app and source.
