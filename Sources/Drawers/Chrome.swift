@@ -5,8 +5,9 @@ private final class DrawerPanel: NSPanel {
     // The border can extend behind the bottom of the menu bar. AppKit's
     // default constraint would shift the entire content down a point.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
-    var hostsShell = false
-    override var canBecomeKey: Bool { hostsShell }
+    var hostedTab: DrawerTab?
+    var hostsShell: Bool { hostedTab == .terminal }
+    override var canBecomeKey: Bool { hostedTab != nil }
     var lostFocus: () -> Void = {}
     var changeFocus: (NSResponder?) -> Void = {_ in}
     var command: (ShellAction) -> Void = {_ in}
@@ -15,7 +16,7 @@ private final class DrawerPanel: NSPanel {
         if accepted && hostsShell { changeFocus(firstResponder) }
         return accepted
     }
-    // This accessory app has no Edit menu. The terminal handles the commands.
+    // This accessory app has no Edit menu. Route commands to the visible editor.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if hostsShell, let action = ShellAction.shortcut(event) {
             if !event.isARepeat { command(action) }
@@ -25,11 +26,15 @@ private final class DrawerPanel: NSPanel {
            let key = event.charactersIgnoringModifiers,
            let command = ["c":"copy:", "v":"paste:", "a":"selectAll:", "f":"findInPane:", "k":"clearHistory:"][key],
            firstResponder?.tryToPerform(NSSelectorFromString(command),with:self) == true { return true }
+        if hostedTab == .shortcuts, event.modifierFlags.intersection([.command,.control,.option,.shift]) == .command,
+           let key = event.charactersIgnoringModifiers,
+           let edit = ["c":"copy:", "x":"cut:", "v":"paste:", "a":"selectAll:"][key],
+           firstResponder?.tryToPerform(NSSelectorFromString(edit),with:self) == true { return true }
         return super.performKeyEquivalent(with:event)
     }
     override func resignKey() {
         super.resignKey()
-        if hostsShell { lostFocus() }
+        if hostedTab != nil { lostFocus() }
     }
 }
 
@@ -233,7 +238,7 @@ final class DrawerChrome: NSObject {
     var dragHeight: (DrawerDrag,CGFloat,Bool) -> Void = {_,_,_ in}
     private var focusToken = 0
     private var handoffUntil: TimeInterval = 0
-    private weak var shellResponder: NSView?
+    private weak var contentResponder: NSView?
     private let frost = glass()
     private let host = NSView()
     private let strip = DrawerStrip(frame:.zero)
@@ -243,8 +248,9 @@ final class DrawerChrome: NSObject {
     var canDismiss: () -> Bool = { true }
     func updateShell(_ state:ShellSummary, expand:Bool) { strip.update(state,expand:expand) }
     private var hostedView: NSView?
-    var hasTerminal: Bool { hostedView != nil }
-    var terminalIsKey: Bool { hasTerminal && framePanel.isKeyWindow }
+    var hasContent: Bool { hostedView != nil }
+    var hasTerminal: Bool { framePanel.hostsShell }
+    var contentIsKey: Bool { hasContent && framePanel.isKeyWindow }
     var lostFocus: () -> Void = {}
     private var animate: Bool { Motion.enabled }
     private let footer = floatingPanel(clicks:true)
@@ -259,7 +265,7 @@ final class DrawerChrome: NSObject {
         [shade] + handles + (strip.isHidden ? [] : [footer])
     }
     var externalFrameVisible: Bool {
-        guard attached, !hasTerminal, menuFrost.aligned else { return false }
+        guard attached, !hasContent, menuFrost.aligned else { return false }
         let parts = [framePanel] + externalParts + (coversControls && hover?.isValid != true ? [cover] : [])
         return parts.allSatisfy { $0.isVisible && $0.isOnActiveSpace }
     }
@@ -274,7 +280,12 @@ final class DrawerChrome: NSObject {
     }
 
     var primary = "Codex"
-    private(set) var selected = 0
+    private(set) var selected = DrawerTab.primary
+    var showsShortcuts = false {
+        didSet {
+            if attached { strip.show(primary:primary,tab:selected,showsShortcuts:showsShortcuts,animated:false) }
+        }
+    }
     var switchTo: (Int) -> Void = {_ in}
 
     override init() {
@@ -354,11 +365,11 @@ final class DrawerChrome: NSObject {
         let token = focusToken
         let transferring = ProcessInfo.processInfo.systemUptime < handoffUntil
         DispatchQueue.main.asyncAfter(deadline:.now() + (transferring ? 0.075 : 0.025)) { [weak self] in
-            guard let self, token == self.focusToken, self.hasTerminal, !self.terminalIsKey else { return }
+            guard let self, token == self.focusToken, self.hasContent, !self.contentIsKey else { return }
             // Finder becomes active as soon as a drag starts. Let a drop
             // restore focus, or dismiss normally when the button is released.
             if NSEvent.pressedMouseButtons & 1 != 0 { self.checkFocus(); return }
-            if transferring, self.canDismiss(), let responder = self.shellResponder, responder.window === self.framePanel {
+            if transferring, self.canDismiss(), let responder = self.contentResponder, responder.window === self.framePanel {
                 self.handoffUntil = 0
                 self.framePanel.makeKeyAndOrderFront(nil)
                 self.framePanel.makeFirstResponder(responder)
@@ -366,17 +377,17 @@ final class DrawerChrome: NSObject {
         }
     }
 
-    private func detachContent() {
+    private func detachContent(keepPanel:Bool = false) {
         focusToken += 1
         handoffUntil = 0
-        shellResponder = nil
-        framePanel.hostsShell = false
+        contentResponder = nil
+        framePanel.hostedTab = nil
         framePanel.ignoresMouseEvents = true
         if hostedView != nil {
             framePanel.makeFirstResponder(nil)
             hostedView?.removeFromSuperview()
             hostedView = nil
-            if framePanel.isKeyWindow { framePanel.orderOut(nil) }
+            if !keepPanel && framePanel.isKeyWindow { framePanel.orderOut(nil) }
         }
     }
 
@@ -391,7 +402,7 @@ final class DrawerChrome: NSObject {
         hover?.invalidate()
         for p in [framePanel,footer,cover,shade] + handles { p.orderOut(nil) }
     }
-    func show(_ frame:CGRect, controls:CGRect?, content:NSView? = nil, focus:NSView? = nil) {
+    func show(_ frame:CGRect, controls:CGRect?, content:NSView? = nil, focus:NSView? = nil, tab:DrawerTab = .terminal) {
         guard let desktop = NSScreen.screens.first else { return }
         let r = Layout.cocoa(frame,top:desktop.frame.maxY)
         guard let display = NSScreen.screens.first(where:{$0.frame.contains(CGPoint(x:r.midX,y:r.midY))}) else { return }
@@ -399,22 +410,21 @@ final class DrawerChrome: NSObject {
         guard !outer.isNull else { return }
         // Re-ordering an already visible panel need not move it to the
         // destination Space. Withdraw the whole group before reattaching.
-        if attached && !hasTerminal {
+        if attached && !hasContent {
             if !externalFrameVisible { hide() }
             else if content != nil { ungroup() }
         }
         wallpaper.follow(framePanel,on:display)
-        let next = content == nil ? 0 : 1
+        let next:DrawerTab = content == nil ? .primary : tab
         let switching = attached && selected != next
         let flow = switching && animate
         selected = next
         attached = true
         // Adjacent edges avoid a strip of double blur at Retina scale.
-        let extent = outer
         menuFrost.update(Layout.menuBand(outer:outer,screen:display.frame,visible:display.visibleFrame))
-        if hostedView !== content { detachContent() }
-        let updateMask = extent.size != framePanel.frame.size || frost.maskImage == nil
-        framePanel.setFrame(extent,display:false)
+        if hostedView !== content { detachContent(keepPanel:content != nil) }
+        let updateMask = outer.size != framePanel.frame.size || frost.maskImage == nil
+        framePanel.setFrame(outer,display:false)
         let opening = r.offsetBy(dx:-framePanel.frame.minX,dy:-framePanel.frame.minY)
         if updateMask || opening != rim.opening {
             rim.opening = opening
@@ -426,11 +436,11 @@ final class DrawerChrome: NSObject {
                 host.addSubview(content)
                 hostedView = content
             }
-            framePanel.hostsShell = true
+            framePanel.hostedTab = next
             framePanel.ignoresMouseEvents = false
             if let focus {
                 focusToken += 1
-                shellResponder = focus
+                contentResponder = focus
                 handoffUntil = switching ? ProcessInfo.processInfo.systemUptime+0.38 : 0
                 framePanel.makeKeyAndOrderFront(nil)
                 framePanel.makeFirstResponder(focus)
@@ -459,7 +469,7 @@ final class DrawerChrome: NSObject {
             panel.orderFrontRegardless()
         }
         if content == nil { group() }
-        strip.show(primary:primary,shell:content != nil,animated:flow)
+        strip.show(primary:primary,tab:next,showsShortcuts:showsShortcuts,animated:flow)
         if flow { dissolve(in:opening) }
         coversControls = false
         if let controls, frame.contains(controls) {
@@ -479,7 +489,7 @@ final class DrawerChrome: NSObject {
         host.layer?.removeAnimation(forKey:"terminalSlide")
     }
 
-    func slideTerminal(opening:Bool, completion:@escaping () -> Void) {
+    func slideContent(opening:Bool, completion:@escaping () -> Void) {
         guard animate, let layer = host.layer else { cancelSlide(); completion(); return }
         shade.orderOut(nil)
         let distance = host.bounds.height * (host.isFlipped ? -1 : 1)
@@ -591,7 +601,7 @@ final class Reveal {
         trim.layer?.removeAnimation(forKey:"reveal")
         root.layer?.removeAllAnimations()
     }
-    func run(frame:CGRect,opening:Bool,primary:String,image:SlideImage? = nil,tint:DrawerTint = .cream,swap:@escaping () -> Void) {
+    func run(frame:CGRect,opening:Bool,primary:String,showsShortcuts:Bool = false,image:SlideImage? = nil,tint:DrawerTint = .cream,swap:@escaping () -> Void) {
         cancel()
         guard let top = NSScreen.screens.first?.frame.maxY else { swap(); return }
         let r = Layout.outer(Layout.cocoa(frame,top:top))
@@ -604,7 +614,7 @@ final class Reveal {
         trim.frame = root.bounds
         trim.opening = CGRect(x:Layout.side,y:Layout.tabBar,width:frame.width,height:frame.height)
         tabs.frame = CGRect(x:0,y:0,width:r.width,height:Layout.tabBar)
-        tabs.show(primary:primary,shell:false,animated:false)
+        tabs.show(primary:primary,tab:.primary,showsShortcuts:showsShortcuts,animated:false)
         let key = sequence
         let slide: Double = image != nil ? Motion.duration(opening:opening) : (opening ? 0.16 : 0.155)
         let fade: Double = image != nil ? 0.065 : (opening ? 0.11 : 0.085)

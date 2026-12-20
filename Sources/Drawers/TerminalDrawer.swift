@@ -25,10 +25,17 @@ struct ShellConfiguration {
     }
 }
 
+@MainActor protocol EmbeddedDrawer: AnyObject {
+    var isPresented: Bool { get }
+    func toggle(showOnly:Bool, switching:Bool)
+    func refreshSize(_ requested:CGRect?)
+    func putAway(keepChrome:Bool)
+}
+
 // Only the view is detached on a tab change. The PTY, scrollback, current
 // directory and foreground job live until the shell exits or Drawers quits.
 @MainActor
-final class TerminalDrawer: LocalProcessTerminalViewDelegate {
+final class TerminalDrawer: EmbeddedDrawer, LocalProcessTerminalViewDelegate {
     private let chrome: DrawerChrome
     private let configuration: ShellConfiguration
     private let material = NSVisualEffectView()
@@ -167,9 +174,9 @@ final class TerminalDrawer: LocalProcessTerminalViewDelegate {
     }
 
     func toggle(showOnly:Bool, switching:Bool) {
-        if !showOnly && isPresented && chrome.terminalIsKey {
+        if !showOnly && isPresented && chrome.contentIsKey {
             visibility = .closing
-            chrome.slideTerminal(opening:false) { [weak self] in self?.putAway() }
+            chrome.slideContent(opening:false) { [weak self] in self?.putAway() }
             return
         }
         guard let frame = target else { return }
@@ -179,7 +186,7 @@ final class TerminalDrawer: LocalProcessTerminalViewDelegate {
         if let active { mount(active,expand:switching) }
         else { newTab(expand:false) }
         chrome.show(frame,controls:nil,content:material,focus:terminal)
-        if enter { chrome.slideTerminal(opening:true) {} }
+        if enter { chrome.slideContent(opening:true) {} }
     }
 
     func refreshSize(_ requested:CGRect? = nil) {

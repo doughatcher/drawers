@@ -1,6 +1,14 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+// Stable persisted positions. Internal tabs never launch external apps.
+enum DrawerTab: Int {
+    case primary, terminal, shortcuts
+    static func enabled(shortcuts:Bool) -> [Self] {
+        shortcuts ? [.primary,.terminal,.shortcuts] : [.primary,.terminal]
+    }
+}
+
 struct AppChoice: Equatable, Identifiable, Codable {
     let id: String
     let name: String
@@ -8,8 +16,14 @@ struct AppChoice: Equatable, Identifiable, Codable {
     static let claude = AppChoice(id:"com.anthropic.claudefordesktop", name:"Claude")
     static let openCode = AppChoice(id:"ai.opencode.desktop", name:"OpenCode")
     static let terminal = AppChoice(id:"com.apple.Terminal", name:"Terminal")
+    static let shortcuts = AppChoice(id:"drawers:shortcuts", name:"Shortcuts")
+    var tab: DrawerTab {
+        if id == Self.terminal.id { return .terminal }
+        if id == Self.shortcuts.id { return .shortcuts }
+        return .primary
+    }
     static let builtIns = [codex, claude, openCode]
-    var url: URL? { id == Self.terminal.id ? nil : NSWorkspace.shared.urlForApplication(withBundleIdentifier:id) }
+    var url: URL? { tab != .primary ? nil : NSWorkspace.shared.urlForApplication(withBundleIdentifier:id) }
 }
 
 final class Tabs: ObservableObject {
@@ -17,23 +31,41 @@ final class Tabs: ObservableObject {
     @Published private(set) var primary: AppChoice
     @Published private(set) var selection: Int
     @Published private(set) var custom: AppChoice?
-    var active: AppChoice { selection == 0 ? primary : .terminal }
+    @Published private(set) var showsShortcuts: Bool
+    var enabled: [DrawerTab] { DrawerTab.enabled(shortcuts:showsShortcuts) }
+    var next: Int { (selection+1) % enabled.count }
+    var panelWidth: CGFloat { showsShortcuts ? 410 : 316 }
+    var active: AppChoice {
+        switch DrawerTab(rawValue:selection) {
+        case .terminal: return .terminal
+        case .shortcuts: return .shortcuts
+        default: return primary
+        }
+    }
+    func setShortcuts(_ enabled:Bool) {
+        if !enabled && selection == DrawerTab.shortcuts.rawValue { select(0) }
+        showsShortcuts = enabled
+        store.set(enabled,forKey:"showShortcutsTab")
+    }
     var choices: [AppChoice] { AppChoice.builtIns + (custom.map { [$0] } ?? []) }
     init(store: UserDefaults = .standard) {
         self.store = store
         if let data = store.data(forKey:"customApp"), let item = try? JSONDecoder().decode(AppChoice.self,from:data),
-           item.id != AppChoice.terminal.id, item.id != Bundle.main.bundleIdentifier { custom = item }
+           item.tab == .primary, item.id != Bundle.main.bundleIdentifier { custom = item }
         let id = store.string(forKey:"primaryApp")
         primary = AppChoice.builtIns.first { $0.id == id } ?? .codex
-        selection = store.integer(forKey:"selectedTab") == 1 ? 1 : 0
+        let show = store.bool(forKey:"showShortcutsTab")
+        showsShortcuts = show
+        let index = store.integer(forKey:"selectedTab")
+        selection = DrawerTab.enabled(shortcuts:show).indices.contains(index) ? index : 0
         if let custom, custom.id == id { primary = custom }
     }
     func select(_ tab: Int) {
-        selection = tab == 1 ? 1 : 0
+        selection = enabled.indices.contains(tab) ? tab : 0
         store.set(selection,forKey:"selectedTab")
     }
     func change(_ item: AppChoice) {
-        guard item.id != AppChoice.terminal.id, item.id != Bundle.main.bundleIdentifier else { return }
+        guard item.tab == .primary, item.id != Bundle.main.bundleIdentifier else { return }
         if !AppChoice.builtIns.contains(item) {
             custom = item
             store.set(try? JSONEncoder().encode(item),forKey:"customApp")
@@ -80,7 +112,9 @@ struct TabPanel: View {
     private func tab(_ index: Int, _ item: AppChoice) -> some View {
         Button { show(index) } label: {
             HStack(spacing:7) {
-                if item == .terminal {
+                if item == .shortcuts {
+                    Image(systemName:"square.stack.3d.up.fill").font(.system(size:18)).frame(width:23,height:23)
+                } else if item == .terminal {
                     Image(systemName:"terminal.fill").font(.system(size:21)).frame(width:23,height:23)
                 } else if let url = item.url {
                     Image(nsImage:NSWorkspace.shared.icon(forFile:url.path)).resizable().frame(width:23,height:23)
@@ -101,6 +135,7 @@ struct TabPanel: View {
             HStack(spacing:2) {
                 tab(0,tabs.primary)
                 tab(1,.terminal)
+                if tabs.showsShortcuts { tab(2,.shortcuts) }
             }.padding(3).background(.quaternary,in:RoundedRectangle(cornerRadius:12))
             HStack {
                 Text("First tab").foregroundStyle(.secondary)
@@ -113,7 +148,7 @@ struct TabPanel: View {
                 Spacer()
                 Text("Switch  \(keys.keys[2].label)")
             }.font(.caption).foregroundStyle(.secondary)
-        }.padding(15).frame(width:316).fixedSize(horizontal:false,vertical:true)
+        }.padding(15).frame(width:tabs.panelWidth).fixedSize(horizontal:false,vertical:true)
             .background(.regularMaterial,in:RoundedRectangle(cornerRadius:16))
             .overlay(RoundedRectangle(cornerRadius:16).stroke(.secondary.opacity(0.23),lineWidth:1))
     }

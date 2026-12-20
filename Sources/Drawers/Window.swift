@@ -302,7 +302,7 @@ final class WindowDrawer {
         let image = slide.take(for:s,frame:actual)
         if animate && !wasShown && !changingTabs && !openedFromFullScreen {
             opening = true
-            reveal.run(frame:actual,opening:true,primary:chrome.primary,image:image,tint:chrome.tint,swap:present)
+            reveal.run(frame:actual,opening:true,primary:chrome.primary,showsShortcuts:chrome.showsShortcuts,image:image,tint:chrome.tint,swap:present)
         } else { present() }
     }
 
@@ -382,7 +382,7 @@ final class WindowDrawer {
             DispatchQueue.main.asyncAfter(deadline:.now()+delay) { [weak self] in
                 guard let self, self.burst == token else { return }
                 self.reconcile(force:delay == 0.44)
-                if delay == 0.78 && self.chrome.hasTerminal && self.pairing.frame == nil {
+                if delay == 0.78 && self.chrome.hasContent && self.pairing.frame == nil {
                     // Don't keep an unfocused terminal covering the desktop
                     // if activation of the other tab never succeeded.
                     self.chrome.hide()
@@ -519,7 +519,7 @@ final class WindowDrawer {
         slide.prepare(s,frame:rect,cover:chrome.visibleCover(in:rect)) { [weak self] image in
             guard let self, self.generation == token else { return }
             guard s.app.isActive else { dismiss(); return }
-            self.reveal.run(frame:rect,opening:false,primary:self.chrome.primary,image:image,tint:self.chrome.tint,swap:dismiss)
+            self.reveal.run(frame:rect,opening:false,primary:self.chrome.primary,showsShortcuts:self.chrome.showsShortcuts,image:image,tint:self.chrome.tint,swap:dismiss)
         }
     }
 

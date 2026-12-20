@@ -28,7 +28,7 @@ The first tab defaults to Codex. If you use Codex inside ChatGPT, choose a local
 | Shortcut | Action |
 | --- | --- |
 | Control–Space | Toggle the active drawer |
-| Control–Shift–Space | Switch between the two tabs |
+| Control–Shift–Space | Cycle through the enabled tabs |
 | Control–Option–T | Bring up Codex and request its integrated terminal |
 | Control–grave in Codex | Open the built-in terminal directly |
 | Option-click the chevron | Toggle the active drawer |
@@ -37,6 +37,14 @@ The first tab defaults to Codex. If you use Codex inside ChatGPT, choose a local
 In **Drawers Settings**, click the shortcut on the right and press a new combination including Control, Option or Command. Escape cancels. Use the menu beside a shortcut to turn it off or restore the default. The original Control–Option–grave combination is also available for Toggle drawer.
 
 If macOS asks for Accessibility, allow Drawers to control **ChatGPT** and any other app you select for the first tab. The embedded shell works without Accessibility access. With app-specific access, macOS may ask for approval the first time you use each app. You can review access in System Settings → Privacy & Security → Accessibility. The status in Drawers reports general Accessibility availability. Permission to control one app does not imply permission to control another.
+
+## Apple Shortcuts
+
+In 1.6.0, enable **Drawers Settings → Show Shortcuts tab**. Open the drawer and click **Shortcuts** beside Terminal. Control–Shift–Space cycles through all enabled tabs. Turning off Shortcuts leaves your pins in place and restores the two-tab layout.
+
+Search by name and use the pin on a tile to keep a favorite at the top. Click the name or Run to run it. **Open Shortcuts** takes you to Apple’s editor. The refresh button reloads your list. The library also refreshes when you return to the tab. Switching tabs keeps your terminal sessions alive.
+
+Drawers uses the local `shortcuts` command and runs the shortcut by identifier. Only pinned identifiers are saved in Drawers preferences. A shortcut can request permissions, open another app or perform an action on a connected device. Drawers shows the command’s completion status. Check the destination app when you need to confirm a device actually changed state.
 
 ## Terminal tabs and splits
 
@@ -63,7 +71,7 @@ Each new tab starts in your home folder. A split inherits the working directory 
 
 ## Appearance and motion
 
-The drawer uses 75% of the usable screen under the pointer by default. Drag the bottom edge to resize it from 35% to 100%. Your choice carries over to both tabs. Drag the left or right rim to adjust the margins equally. Double-click either rim to return to full width. An app’s own minimum size may limit resizing. You can also adjust the height in settings. From 1.5.3, the frost extends across the full width behind the Mac menu bar while the drawer is open. The body keeps your chosen side margins. Menus and status items remain clickable. Live blur follows changing wallpaper and the native menu appearance sets the tab contrast, including when Shuffle reuses a wallpaper path. A display without a matching menu button can use a local wallpaper thumbnail for contrast. The tint fades toward the rounded lower corners. The full backdrop blur continues behind the tabs so wallpaper colors show through with soft edges. The active tab uses a Liquid Glass highlight that slides between the labels. The shell has its own dark translucent background. The frame leaves the chat and terminal text clear. macOS Reduce Transparency switches the tint to a solid fill.
+The drawer uses 75% of the usable screen under the pointer by default. Drag the bottom edge to resize it from 35% to 100%. Your choice carries over to all enabled tabs. Drag the left or right rim to adjust the margins equally. Double-click either rim to return to full width. An app’s own minimum size may limit resizing. You can also adjust the height in settings. From 1.5.3, the frost extends across the full width behind the Mac menu bar while the drawer is open. The body keeps your chosen side margins. Menus and status items remain clickable. Live blur follows changing wallpaper and the native menu appearance sets the tab contrast, including when Shuffle reuses a wallpaper path. A display without a matching menu button can use a local wallpaper thumbnail for contrast. The tint fades toward the rounded lower corners. The full backdrop blur continues behind the tabs so wallpaper colors show through with soft edges. The active tab uses a Liquid Glass highlight that slides between the labels. The shell has its own dark translucent background. The frame leaves the chat and terminal text clear. macOS Reduce Transparency switches the tint to a solid fill.
 
 **Glass reveal** slides the terminal surface, frame and tab controls together. Codex and other external apps use a darker glass reveal with a crossfade. Their windows stay at their final size between uses. **Instant** skips the transition, as does macOS Reduce Motion. An app you manually minimized may still show the Dock’s animation the first time you restore it.
 

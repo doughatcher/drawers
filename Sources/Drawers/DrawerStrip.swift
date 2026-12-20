@@ -98,7 +98,7 @@ private final class StripButton: NSButton {
     }
 }
 
-// One glass highlight moves between the two apps and grows to contain the
+// One glass highlight moves between drawer tabs and grows to contain the
 // shell tabs. Scrolling is confined to tab names so tools stay within reach.
 final class DrawerStrip: NSView {
     var dragHeight: (DrawerDrag,CGFloat,Bool) -> Void = {_,_,_ in}
@@ -134,6 +134,7 @@ final class DrawerStrip: NSView {
     private let glass = NSGlassEffectView()
     private let primary = StripButton(symbol:"rectangle.on.rectangle",help:"Codex")
     private let terminal = StripButton(symbol:"terminal",help:"Terminal")
+    private let shortcuts = StripButton(symbol:"square.stack.3d.up.fill",help:"Shortcuts")
     private let browser = NSView()
     private let list = NSScrollView()
     private let document = NSView()
@@ -148,7 +149,8 @@ final class DrawerStrip: NSView {
     private var tabButtons = [StripButton]()
     private var summary: ShellSummary?
     private var expanded = true
-    private var onShell = false
+    private var selectedTab = DrawerTab.primary
+    private var onShell: Bool { selectedTab == .terminal }
     var switchTo: (Int)->Void = {_ in}
     var command: (ShellAction)->Void = {_ in}
 
@@ -162,6 +164,8 @@ final class DrawerStrip: NSView {
         addSubview(glass)
         addSubview(primary)
         addSubview(terminal)
+        shortcuts.isHidden = true
+        addSubview(shortcuts)
         addSubview(browser)
         browser.wantsLayer = true
         browser.layer?.masksToBounds = true
@@ -176,8 +180,12 @@ final class DrawerStrip: NSView {
         divider.layer?.backgroundColor = MenuPalette.activeInk.withAlphaComponent(0.19).cgColor
         tools.addSubview(divider)
         primary.tapped = { [weak self] in
-            guard let self, self.onShell else { return }
+            guard let self, self.selectedTab != .primary else { return }
             self.switchTo(0)
+        }
+        shortcuts.tapped = { [weak self] in
+            guard let self, self.selectedTab != .shortcuts else { return }
+            self.switchTo(DrawerTab.shortcuts.rawValue)
         }
         terminal.tapped = { [weak self] in
             guard let self else { return }
@@ -203,15 +211,18 @@ final class DrawerStrip: NSView {
         appearance = NSAppearance(named:next.dark ? .darkAqua : .aqua)
         glass.tintColor = (next.dark ? next.color : MenuPalette.selectedFill).withAlphaComponent(0.16)
         divider.layer?.backgroundColor = next.active.withAlphaComponent(0.19).cgColor
-        for button in [primary,terminal,newTab,right,down,closePane,closeTab,more] + tabButtons { button.tint = next }
+        for button in [primary,terminal,shortcuts,newTab,right,down,closePane,closeTab,more] + tabButtons { button.tint = next }
         for (i,button) in tabButtons.enumerated() {
             button.layer?.backgroundColor = i == summary?.selected ? next.active.withAlphaComponent(0.12).cgColor : nil
         }
     }
 
-    func show(primary name:String, shell:Bool, animated: Bool) {
-        onShell = shell
-        primary.label(" " + String(name.prefix(14)),selected:!shell)
+    func show(primary name:String, tab:DrawerTab, showsShortcuts:Bool, animated:Bool) {
+        selectedTab = tab
+        let shell = onShell
+        shortcuts.isHidden = !showsShortcuts
+        shortcuts.label(" Shortcuts",selected:tab == .shortcuts)
+        primary.label(" " + String(name.prefix(14)),selected:tab == .primary)
         primary.setAccessibilityLabel(name)
         primary.toolTip = name
         terminal.label(" Terminal",selected:shell)
@@ -257,7 +268,10 @@ final class DrawerStrip: NSView {
     private func arrange(animated:Bool) {
         guard bounds.width > 0 else { return }
         let full = onShell && expanded && summary != nil
-        let tight = bounds.width < 570 && full
+        let third = !shortcuts.isHidden
+        let tight = full && bounds.width < (third ? 696 : 570)
+        let tail:CGFloat = third ? (tight ? 46 : 124) : 0
+        shortcuts.imagePosition = tight ? .imageOnly : .imageLeading
         let leading:CGFloat = tight ? 42 : 116
         let base:CGFloat = tight ? 42 : 112
         primary.imagePosition = tight ? .imageOnly : .imageLeading
@@ -268,15 +282,21 @@ final class DrawerStrip: NSView {
         let split = (summary?.paneCount ?? 1) > 1
         let buttonWidth:CGFloat = 29
         let fixed = CGFloat(split ? 4 : 3)*buttonWidth + 14
-        let room = max(0,bounds.width-leading-base-fixed-28)
+        let room = max(0,bounds.width-leading-base-fixed-28-tail)
         let overflow = CGFloat(tabButtons.count)*94 > room
         let visibleWidth = Self.listWidth(count:tabButtons.count, available:room-(overflow ? buttonWidth : 0))
         let toolsWidth = fixed + (overflow ? buttonWidth : 0)
         let extra = full ? visibleWidth+toolsWidth : 0
-        let start = floor((bounds.width-leading-base-extra-4)/2)
+        let start = floor((bounds.width-leading-base-extra-4-tail)/2)
         let first = CGRect(x:start,y:bounds.midY-15,width:leading,height:30)
         let second = CGRect(x:first.maxX+4,y:first.minY,width:base,height:30)
-        let target = onShell ? CGRect(x:second.minX,y:second.minY,width:base+extra,height:30) : first
+        let last = CGRect(x:second.maxX+extra+4,y:first.minY,width:max(0,tail-4),height:30)
+        let target: CGRect
+        switch selectedTab {
+        case .primary: target = first
+        case .terminal: target = CGRect(x:second.minX,y:second.minY,width:base+extra,height:30)
+        case .shortcuts: target = last
+        }
         let body = CGRect(x:second.maxX,y:second.minY,width:extra,height:30)
         closePane.isHidden = !split
         more.isHidden = !overflow
@@ -301,6 +321,7 @@ final class DrawerStrip: NSView {
             ctx.timingFunction = Motion.settle
             primary.animator().frame = first
             terminal.animator().frame = second
+            shortcuts.animator().frame = last
             browser.animator().frame = body
             browser.animator().alphaValue = full ? 1 : 0
             glass.animator().frame = target

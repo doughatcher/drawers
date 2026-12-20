@@ -8,6 +8,7 @@ final class SettingsModel: ObservableObject {
     @Published var collapsed = false
     @Published var busy = false
     @Published var canCapture = false
+    var setShortcuts: (Bool) -> Void = { _ in }
     var clearSlide: () -> Void = {}
     func allowCapture() {
         canCapture = CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess()
@@ -131,6 +132,8 @@ struct SettingsView: View {
                         Spacer()
                         AppChooser(tabs:tabs,select:model.choose)
                     }
+                    Toggle("Show Shortcuts tab",isOn:Binding(get:{ tabs.showsShortcuts },set:model.setShortcuts))
+                        .help("Search and pin Apple shortcuts beside Terminal. Hiding the tab keeps your pins.")
                     shortcutRow(0, "Toggle drawer")
                     shortcutRow(2, "Switch tabs")
                     shortcutRow(1, "Codex with integrated terminal")

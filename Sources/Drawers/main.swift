@@ -15,32 +15,52 @@ import UniformTypeIdentifiers
     var drawers = [String:WindowDrawer]()
     let chrome = DrawerChrome()
     lazy var shell = TerminalDrawer(chrome:chrome)
+    lazy var shortcuts = ShortcutsDrawer(chrome:chrome,library:ShortcutLibrary())
     var showing: String?
+    private func embedded(_ id:String?) -> (any EmbeddedDrawer)? {
+        switch id {
+        case AppChoice.terminal.id: return shell
+        case AppChoice.shortcuts.id: return shortcuts
+        default: return nil
+        }
+    }
+    private func resizeActive(_ frame:CGRect? = nil) {
+        if let drawer = embedded(showing) { drawer.refreshSize(frame) }
+        else if let showing { drawers[showing]?.refreshSize(frame) }
+    }
+    private func setShortcuts(_ enabled:Bool) {
+        if !enabled && showing == AppChoice.shortcuts.id {
+            shortcuts.putAway(keepChrome:false)
+            showing = nil
+        }
+        tabs.setShortcuts(enabled)
+        chrome.showsShortcuts = enabled
+    }
     var panel: NSWindow?
     var poll: Timer?
     let defaults = UserDefaults.standard
     let smoke = CommandLine.arguments.contains("--smoke-test")
     func connectDrawer() {
+        chrome.showsShortcuts = tabs.showsShortcuts
+        model.setShortcuts = { [weak self] in self?.setShortcuts($0) }
         chrome.switchTo = { [weak self] tab in self?.selectTab(tab) }
         chrome.dragHeight = { [weak self] drag, y, finished in
             guard let self, let top = NSScreen.screens.first?.frame.maxY else { return }
             let frame = drag.target(at:y,desktopTop:top)
             if finished { self.defaults.set(drag.percent(at:y),forKey:"height") }
-            if self.showing == AppChoice.terminal.id { self.shell.refreshSize(frame) }
-            else if let id = self.showing { self.drawers[id]?.refreshSize(frame) }
+            self.resizeActive(frame)
         }
         chrome.dragSide = { [weak self] drag, gap, finished in
             guard let self, let top = NSScreen.screens.first?.frame.maxY else { return }
             let frame = drag.target(gap:gap,desktopTop:top)
             if finished { self.defaults.set(Double(gap),forKey:"sidePadding") }
-            if self.showing == AppChoice.terminal.id { self.shell.refreshSize(frame) }
-            else if let id = self.showing { self.drawers[id]?.refreshSize(frame) }
+            self.resizeActive(frame)
         }
         chrome.lostFocus = { [weak self] in
             DispatchQueue.main.async {
-                guard let self, self.showing == AppChoice.terminal.id, !self.chrome.terminalIsKey, self.chrome.canDismiss(),
+                guard let self, let active = self.embedded(self.showing), !self.chrome.contentIsKey, self.chrome.canDismiss(),
                       !self.popover.isVisible, self.defaults.bool(forKey:"autoHide") else { return }
-                self.shell.putAway()
+                active.putAway(keepChrome:false)
             }
         }
     }
@@ -155,8 +175,7 @@ import UniformTypeIdentifiers
     }
     @objc func screens() {
         chrome.refreshWallpaper()
-        if showing == AppChoice.terminal.id { shell.refreshSize() }
-        else if let showing { drawers[showing]?.refreshSize() }
+        resizeActive()
     }
     func refresh() {
         let left = model.collapsed == Constant.isUsingLTRLanguage
@@ -178,7 +197,7 @@ import UniformTypeIdentifiers
         let anchor = window.convertToScreen(b.convert(hit,to:nil))
         let pointer = NSEvent.mouseLocation
         let center = anchor.insetBy(dx:-6,dy:-6).contains(pointer) ? anchor.midX : pointer.x
-        let width: CGFloat = 316
+        let width = tabs.panelWidth
         let height = max(154, popover.contentView?.fittingSize.height ?? 154)
         let x = max(screen.visibleFrame.minX + 8,min(center-width/2,screen.visibleFrame.maxX-width-8))
         let y = min(screen.visibleFrame.maxY,screen.frame.maxY-NSStatusBar.system.thickness)-height-5
@@ -291,34 +310,32 @@ import UniformTypeIdentifiers
     }
     func display(_ app:AppChoice,showOnly:Bool = false,terminal:Bool = false) {
         closeTabs()
-        let embedded = app.id == AppChoice.terminal.id
-        if !embedded {
+        let destination = embedded(app.id)
+        if destination == nil {
             guard AXIsProcessTrusted() else { settings(); return }
             guard app.url != nil else { report("Couldn’t find \(app.name). Choose another first tab."); return }
         }
         model.status = ""
         panel?.close()
-        let wasShell = showing == AppChoice.terminal.id
-        let visible = wasShell ? shell.isPresented : showing.flatMap { drawers[$0]?.isPresented } == true
+        let source = embedded(showing)
+        let external = showing.flatMap { drawers[$0] }
+        let visible = source?.isPresented ?? external?.isPresented ?? false
         let switching = showing != app.id && visible
         chrome.primary = tabs.primary.name
-        if embedded {
-            // Cover the content area before parking the external window.
-            // This avoids a flash of the desktop while a new PTY starts.
-            let previous = showing.flatMap { drawers[$0] }
+        if showing != app.id { source?.putAway(keepChrome:switching) }
+        if let destination {
+            // Mount embedded content before parking a separate app so the
+            // same frame stays visible and the terminal's PTYs stay alive.
             showing = app.id
-            shell.toggle(showOnly:showOnly,switching:switching)
-            previous?.putAway(keepChrome:true)
+            destination.toggle(showOnly:showOnly,switching:switching)
+            external?.putAway(keepChrome:true)
             return
         }
-        if let showing, showing != app.id {
-            if wasShell { shell.putAway(keepChrome:switching) }
-            else { drawers[showing]?.putAway(keepChrome:switching) }
-        }
+        if showing != app.id { external?.putAway(keepChrome:switching) }
         let drawer = drawers[app.id] ?? WindowDrawer(bundleID:app.id,chrome:chrome)
         drawer.report = { [weak self] text in
             guard let self, self.showing == app.id else { return }
-            if self.chrome.hasTerminal { self.chrome.hide() }
+            if self.chrome.hasContent { self.chrome.hide() }
             self.report(text)
         }
         drawers[app.id] = drawer
@@ -326,13 +343,13 @@ import UniformTypeIdentifiers
         drawer.toggle(terminal:terminal,showOnly:showOnly,switching:switching)
     }
     @objc func toggleDrawer() { display(tabs.active) }
-    @objc func switchTabs() { selectTab(1-tabs.selection) }
+    @objc func switchTabs() { selectTab(tabs.next) }
     @objc func openTerminal() {
         if tabs.primary == .codex { tabs.select(0) }
         display(.codex,showOnly:true,terminal:true)
     }
     @objc func restore() {
-        shell.putAway()
+        embedded(showing)?.putAway(keepChrome:false)
         drawers.values.forEach { $0.restore() }
         showing = nil
     }
