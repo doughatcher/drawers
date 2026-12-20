@@ -86,6 +86,7 @@ final class MenuFrost {
     private let panel = floatingPanel()
     private let material = glass()
     private let wash = NSView()
+    let sampler = MenuSampler()
     private var live: CGRect?
     private var moving: CGRect?
     private var tint = DrawerTint.cream
@@ -114,6 +115,7 @@ final class MenuFrost {
     }
     func update(_ rect:CGRect?, transition:Bool = false) {
         if transition { moving = rect } else { live = rect }
+        sampler.follow(live ?? moving)
         guard let band = live ?? moving else {
             if panel.isVisible { panel.orderOut(nil) }
             return
@@ -127,6 +129,7 @@ final class MenuFrost {
 // One continuous, click-through frame with a transparent center. The separate
 // tab controls sit over its bottom band and do not cover any app content.
 final class CreamRim: NSView {
+    var edge: MenuEdge? { didSet { needsDisplay = true } }
     var tint = DrawerTint.cream { didSet { needsDisplay = true } }
     var opening: CGRect = .zero { didSet { needsDisplay = true } }
     override var isOpaque: Bool { false }
@@ -176,6 +179,9 @@ final class CreamRim: NSView {
             NSGradient(starting:color.withAlphaComponent(0),ending:color.withAlphaComponent(top))?
                 .draw(from:CGPoint(x:0,y:bounds.maxY-52),to:CGPoint(x:0,y:bounds.maxY-5),
                       options:[.drawsAfterEndingLocation])
+            if let edge, let frame = window?.frame, abs(frame.maxY-edge.band.minY) <= 1 {
+                edge.draw(in:bounds,screenX:frame.minX)
+            }
         }
         NSGraphicsContext.restoreGraphicsState()
     }
@@ -226,6 +232,7 @@ final class DrawerChrome: NSObject {
         }
     }
     private func apply(_ tint:DrawerTint) {
+        menuFrost.sampler.refresh()
         rim.tint = tint
         menuFrost.apply(tint)
         strip.apply(tint)
@@ -333,6 +340,7 @@ final class DrawerChrome: NSObject {
         target.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
         target.reveal = { [weak self] in self?.uncover() }
         cover.contentView = target
+        menuFrost.sampler.changed = { [weak self] in self?.rim.edge = $0 }
         wallpaper.updated = { [weak self] tint in self?.apply(tint) }
         apply(wallpaper.tint)
         refreshWallpaper()
@@ -556,6 +564,7 @@ final class Reveal {
     private var sequence = 0
     private var step = 0
     private var finish: (() -> Void)?
+    var waitingForPair: Bool { finish != nil }
     func paired() {
         let action = finish
         finish = nil
@@ -609,6 +618,7 @@ final class Reveal {
             menuFrost?.update(Layout.menuBand(outer:r,screen:display.frame,visible:display.visibleFrame),transition:true)
         }
         panel.setFrame(r,display:false)
+        trim.edge = menuFrost?.sampler.edge
         trim.tint = tint
         tabs.apply(tint)
         trim.frame = root.bounds
@@ -616,8 +626,8 @@ final class Reveal {
         tabs.frame = CGRect(x:0,y:0,width:r.width,height:Layout.tabBar)
         tabs.show(primary:primary,tab:.primary,showsShortcuts:showsShortcuts,animated:false)
         let key = sequence
-        let slide: Double = image != nil ? Motion.duration(opening:opening) : (opening ? 0.16 : 0.155)
-        let fade: Double = image != nil ? 0.065 : (opening ? 0.11 : 0.085)
+        let slide: Double = image != nil ? Motion.duration(opening:opening) : (opening ? 0.145 : 0.15)
+        let fade: Double = image != nil ? 0.04 : (opening ? 0.065 : 0.05)
         // Never assign frame while a previous transform is active. A second
         // opening otherwise starts with the mask displaced by a full height.
         let offset = r.height * (root.isFlipped ? -1 : 1)
@@ -638,6 +648,7 @@ final class Reveal {
         clip.transform = opening ? CATransform3DMakeTranslation(0,offset,0) : CATransform3DIdentity
         CATransaction.commit()
         panel.orderFrontRegardless()
+        panel.displayIfNeeded()
         func phase(_ moving:Bool, then:@escaping () -> Void) {
             // A panel taken off its Space can stop getting compositor
             // completions. Bound each phase and consume it exactly once.
@@ -651,10 +662,11 @@ final class Reveal {
             }
             CATransaction.begin()
             CATransaction.setCompletionBlock(advance)
-            DispatchQueue.main.asyncAfter(deadline:.now()+duration+0.045,execute:advance)
             CATransaction.setDisableActions(true)
             let animation = CABasicAnimation(keyPath:moving ? "transform.translation.y" : "opacity")
             animation.duration = duration
+            let hz = Float(max(1,panel.screen?.maximumFramesPerSecond ?? 60))
+            animation.preferredFrameRateRange = CAFrameRateRange(minimum:min(hz,60),maximum:hz,preferred:hz)
             animation.timingFunction = moving ? (opening ? Motion.settle : Motion.leave) : CAMediaTimingFunction(name:.easeInEaseOut)
             if moving {
                 animation.fromValue = opening ? offset : 0
@@ -669,33 +681,57 @@ final class Reveal {
                 clip.add(animation,forKey:"fade")
             }
             CATransaction.commit()
+            CATransaction.flush()
+            DispatchQueue.main.asyncAfter(deadline:.now()+duration+1/Double(hz),execute:advance)
         }
         if !opening && image != nil {
             // The still already matches the live content. Commit it before
             // hiding the app, then slide immediately without a second fade.
-            panel.displayIfNeeded()
             CATransaction.flush()
             swap()
             guard sequence == key else { return }
             phase(true) { [weak self] in self?.cancel() }
             return
         }
-        phase(opening) { [weak self] in
-            guard let self else { return }
-            // The first AX read can still describe the old Space. Keep
-            // the glass in place until the real window and rim are paired.
-            self.finish = { [weak self] in
-                guard let self, self.sequence == key else { return }
-                phase(!opening) { [weak self] in self?.cancel() }
+        if !opening {
+            phase(false) { [weak self] in
+                swap()
+                guard self?.sequence == key else { return }
+                phase(true) { [weak self] in self?.cancel() }
             }
+            return
+        }
+
+        // Start the AX handoff in the ease-out tail, once the moving
+        // footer covers the last row of the live app. The image remains
+        // opaque until BOTH the compositor and the paired frame are ready.
+        var landed = false, ready = false, started = false
+        let fadeOut = { [weak self] in
+            guard let self, self.sequence == key, landed, ready else { return }
+            phase(false) { [weak self] in self?.cancel() }
+        }
+        let handoff = { [weak self] in
+            guard let self, self.sequence == key, !started else { return }
+            started = true
+            self.finish = { ready = true; fadeOut() }
             swap()
-            guard self.sequence == key else { return }
-            if !opening { self.paired() }
-            else if self.finish != nil {
+            if self.sequence == key && self.finish != nil {
                 DispatchQueue.main.asyncAfter(deadline:.now()+0.25) { [weak self] in
                     guard let self, self.sequence == key else { return }
                     self.paired()
                 }
+            }
+        }
+        phase(true) {
+            landed = true
+            if started { fadeOut() } else { handoff() }
+        }
+        if image != nil {
+            DispatchQueue.main.asyncAfter(deadline:.now()+slide*0.7) { [weak self] in
+                guard let self, self.sequence == key, !started,
+                      let offset = self.clip.presentation()?.transform.m42,
+                      abs(offset) < Layout.tabBar-4 else { return }
+                handoff()
             }
         }
     }

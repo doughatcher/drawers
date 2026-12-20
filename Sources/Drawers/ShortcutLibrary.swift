@@ -4,6 +4,14 @@ import Combine
 struct AppleShortcut: Identifiable, Equatable, Sendable {
     let id: UUID
     let name: String
+    let folder: String?
+    let automaticGroup: ShortcutGroup
+    init(id:UUID,name:String,folder:String? = nil) {
+        self.id = id
+        self.name = name
+        self.folder = folder
+        self.automaticGroup = .automatic(name:name,folder:folder)
+    }
 
     // Parse the final identifier, preserving spaces, emoji and parentheses in names.
     static func parse(_ text:String) -> [Self] {
@@ -32,6 +40,23 @@ enum ShortcutCommand: Equatable, Sendable {
     }
     enum Failure: Error { case failed, unreadable }
     func execute() throws -> [AppleShortcut] {
+        var result = try invoke(arguments)
+        guard self == .list, !result.isEmpty,
+              let folders = try? invoke(arguments + ["--folders"]) else { return result }
+        // The CLI accepts a folder UUID, even for names containing punctuation.
+        // An unavailable folder must not make the rest of the library disappear.
+        let index = Dictionary(uniqueKeysWithValues:result.indices.map { (result[$0].id,$0) })
+        for folder in folders where ShortcutGroup.folder(folder.name) != nil {
+            guard let members = try? invoke(arguments + ["--folder-name",folder.id.uuidString]) else { continue }
+            for member in members {
+                if let i = index[member.id] {
+                    result[i] = AppleShortcut(id:member.id,name:result[i].name,folder:folder.name)
+                }
+            }
+        }
+        return result
+    }
+    private func invoke(_ arguments:[String]) throws -> [AppleShortcut] {
         let task = Process()
         task.executableURL = URL(fileURLWithPath:"/usr/bin/shortcuts")
         task.arguments = arguments
@@ -65,10 +90,52 @@ enum ShortcutCommand: Equatable, Sendable {
     @Published private(set) var failed: Set<UUID> = []
     @Published var status: String?
     @Published var query = ""
+    @Published private(set) var groups: ShortcutGroups {
+        didSet { store.set(try? JSONEncoder().encode(groups),forKey:Self.groupKey) }
+    }
+    private static let groupKey = "shortcutGroups.v1"
+    var hasTucson: Bool {
+        items.contains { $0.folder?.localizedCaseInsensitiveContains("tucson") == true }
+    }
+    var destinations: [ShortcutGroup] { groups.destinations(items) }
+    var selection: ShortcutGroup {
+        if let choice = groups.selected {
+            return [.all,.pinned,.ungrouped].contains(choice) || destinations.contains(choice) ? choice : .all
+        }
+        return hasTucson && !entries(.car).isEmpty ? .car : .all
+    }
+    func select(_ group:ShortcutGroup) {
+        groups.selected = group
+        query = ""
+    }
+    func entries(_ group:ShortcutGroup) -> [AppleShortcut] {
+        switch group {
+        case .all: return items
+        case .pinned: return pins.compactMap { id in items.first { $0.id == id } }
+        case .lights: return items.filter { groups.group(for:$0).isLighting }
+        default: return items.filter { groups.group(for:$0) == group }
+        }
+    }
+    func move(_ item:AppleShortcut,to group:ShortcutGroup?) {
+        guard items.contains(item) else { return }
+        if let group, group != .ungrouped && !destinations.contains(group) { return }
+        groups.move(item.id,to:group)
+    }
+    @discardableResult func saveGroup(_ title:String,room:Bool,replacing old:ShortcutGroup? = nil) -> Bool {
+        guard let next = groups.named(title,room:room,items:items,replacing:old) else { return false }
+        if let old {
+            guard groups.created.contains(old) else { return false }
+            groups.replace(old,with:next)
+        } else { groups.create(next) }
+        query = ""
+        return true
+    }
+    func removeGroup(_ group:ShortcutGroup) { groups.replace(group,with:nil) }
 
     init(store:UserDefaults = .standard, execute:@escaping Execute = { try $0.execute() }) {
         self.store = store
         self.execute = execute
+        groups = store.data(forKey:Self.groupKey).flatMap { try? JSONDecoder().decode(ShortcutGroups.self,from:$0) } ?? ShortcutGroups()
         var seen = Set<UUID>()
         pins = (store.stringArray(forKey:key) ?? []).compactMap(UUID.init(uuidString:)).filter { seen.insert($0).inserted }
     }

@@ -40,11 +40,17 @@ If macOS asks for Accessibility, allow Drawers to control **ChatGPT** and any ot
 
 ## Apple Shortcuts
 
-In 1.6.0, enable **Drawers Settings → Show Shortcuts tab**. Open the drawer and click **Shortcuts** beside Terminal. Control–Shift–Space cycles through all enabled tabs. Turning off Shortcuts leaves your pins in place and restores the two-tab layout.
+Enable **Drawers Settings → Show Shortcuts tab**. Open the drawer and click **Shortcuts** beside Terminal. Control–Shift–Space cycles through all enabled tabs. Turning off Shortcuts leaves your pins in place and restores the two-tab layout.
 
-Search by name and use the pin on a tile to keep a favorite at the top. Click the name or Run to run it. **Open Shortcuts** takes you to Apple’s editor. The refresh button reloads your list. The library also refreshes when you return to the tab. Switching tabs keeps your terminal sessions alive.
+Search by name across your library. Click a tile to run it. Use its **…** menu or right-click to pin it or choose **Move to**. Choose **Automatic** to follow the folder and name again. Pins stay at the top of All Shortcuts.
 
-Drawers uses the local `shortcuts` command and runs the shortcut by identifier. Only pinned identifiers are saved in Drawers preferences. A shortcut can request permissions, open another app or perform an action on a connected device. Drawers shows the command’s completion status. Check the destination app when you need to confirm a device actually changed state.
+Drawers 1.7 reads your Car, Tucson, Desktop and lighting folders. Lighting actions with a room name appear under that room and in **All lights**. A Tucson folder gets a Hampton Grey illustration. The picture is decorative. Drawers has no live vehicle status.
+
+Use **+** beside Groups or Lighting to create a group or room. Use **+** beside its title to move shortcuts into it. Right-click a group you created to rename or remove it. Removing a group restores automatic sorting and keeps its shortcuts. In narrow drawers use the sidebar button to switch groups and add new ones.
+
+**Open Shortcuts** takes you to Apple’s editor. The refresh button reloads your list. The library also refreshes when you return to the tab. Switching tabs keeps your terminal sessions alive.
+
+Drawers uses the local `shortcuts` command and runs the shortcut by identifier. Pins, custom groups, room names, assignments by identifier and your last group selection are stored on this Mac. Moving a shortcut in Drawers leaves Apple’s folders unchanged. A shortcut can request permissions, open another app or perform an action on a connected device. Drawers shows the command’s completion status. Check the destination app when you need to confirm a device actually changed state.
 
 ## Terminal tabs and splits
 
@@ -77,7 +83,11 @@ The drawer uses 75% of the usable screen under the pointer by default. Drag the 
 
 **Codex slide** is optional starting in 1.5.1. Right-click the menu bar button, choose **Drawers Settings → Transition → Codex slide**, then click **Allow…** to grant Screen Recording access. Reopen Drawers if macOS asks. Open Codex, hide it with Control–Space, then press Control–Space again. The last visible chat moves with the frame and tabs until the live window is ready.
 
-Drawers takes one still of the focused Codex window when you manually hide the drawer. It keeps the image in memory for one reopening or two minutes, whichever comes first. It never saves the still to disk or sends it anywhere. The first open, a slow capture or an ambiguous window match falls back to the regular transition. When leaving a full-screen game, Drawers skips the opening animation so the desktop transition runs on its own. Select **Glass reveal** or **Instant** to clear the image and disable capture.
+Drawers takes one still of the focused Codex window when you manually hide the drawer. It keeps the image in memory for one reopening or two minutes, whichever comes first. It never saves the still to disk or sends it anywhere. The first open, a slow capture or an ambiguous window match falls back to the regular transition. When leaving a full-screen game, Drawers skips the opening animation so the desktop transition runs on its own. Select **Glass reveal** or **Instant** to clear the image and disable the window capture.
+
+Clicking the Dock icon for the paired window brings the frame back. Choose **Restore Window Size** from Drawers to detach it.
+
+**Match colors along the menu bar edge** is an independent, optional setting in 1.7. With Screen Recording access, Drawers samples a two-point strip near the menu bar’s lower edge while the drawer is on screen. It keeps a gradient in memory and blends it into the frame. Turn it off to use the system glass and wallpaper tint alone.
 
 **Cover traffic lights until hover** is on by default. When macOS reports the positions of the three window controls, a cover hides them until you move your pointer over that corner. If an app does not identify all three controls, Drawers leaves them visible. Turn the setting off to show the controls permanently.
 

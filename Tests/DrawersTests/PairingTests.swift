@@ -10,6 +10,12 @@ final class PairingTests: XCTestCase {
         XCTAssertEqual(state.update(.focused(rect),visible:false,now:0),.attach(rect))
     }
 
+    func testStaleActivationCannotReverseAClosingSlide() {
+        XCTAssertFalse(WindowPairing.settled(since:8,now:8.025))
+        XCTAssertFalse(WindowPairing.settled(since:8,now:8.19))
+        XCTAssertTrue(WindowPairing.settled(since:8,now:8.4))
+    }
+
     func testStableFrameDoesNotReorderWindows() {
         start()
         XCTAssertEqual(state.update(.focused(rect),visible:true,now:1),.wait)

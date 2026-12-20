@@ -81,3 +81,63 @@ final class MenuBarTests: XCTestCase {
         }
     }
 }
+
+final class MenuEdgeTests: XCTestCase {
+    func testOnlyTheBottomBandIsSampledAtNativeAspect() throws {
+        let band = CGRect(x:-1920,y:1056,width:1920,height:24)
+        let strip = try XCTUnwrap(MenuEdge.strip(band,desktopTop:982))
+        XCTAssertEqual(strip,CGRect(x:-1920,y:-77,width:1920,height:2))
+        let config = MenuEdge.configuration(strip)
+        XCTAssertEqual(config.width,3840)
+        XCTAssertEqual(config.height,4)
+        XCTAssertFalse(config.showsCursor)
+        XCTAssertNil(config.fileURL)
+        XCTAssertNil(MenuEdge.strip(.zero,desktopTop:982))
+        XCTAssertNil(MenuEdge.strip(CGRect(x:0,y:0,width:1920,height:1080),desktopTop:1080))
+    }
+    func testProfileKeepsBothCornersAndRejectsTransparentSamples() throws {
+        let band = CGRect(x:0,y:949,width:1512,height:33)
+        let ctx = try XCTUnwrap(CGContext(data:nil,width:192,height:2,bitsPerComponent:8,bytesPerRow:0,
+                                        space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue))
+        XCTAssertNil(MenuEdge.profile(try XCTUnwrap(ctx.makeImage()),band:band))
+        ctx.setFillColor(NSColor.blue.cgColor)
+        ctx.fill(CGRect(x:0,y:0,width:96,height:2))
+        ctx.setFillColor(NSColor.red.cgColor)
+        ctx.fill(CGRect(x:96,y:0,width:96,height:2))
+        ctx.setFillColor(NSColor.white.cgColor)
+        ctx.fill(CGRect(x:2,y:0,width:1,height:2))
+        let edge = try XCTUnwrap(MenuEdge.profile(try XCTUnwrap(ctx.makeImage()),band:band))
+        XCTAssertEqual(edge.colors.count,49)
+        XCTAssertGreaterThan(edge.colors[0].blueComponent,0.9)
+        XCTAssertLessThan(edge.colors[0].redComponent,0.1)
+        XCTAssertGreaterThan(edge.colors[48].redComponent,0.9)
+    }
+}
+
+extension MenuEdgeTests {
+    func testInsetJoinsCorrectPartOfChangingMenu() throws {
+        let band = CGRect(x:-200,y:300,width:200,height:24)
+        let target = CGRect(x:0,y:0,width:100,height:60)
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:100,pixelsHigh:60,
+            bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.calibratedRGB,
+            bytesPerRow:0,bitsPerPixel:0))
+        let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep:rep))
+        for reverse in [false,true,false,true] {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = context
+            NSColor.black.setFill()
+            target.fill()
+            let colors: [NSColor] = reverse ? [.red,.blue] : [.blue,.red]
+            MenuEdge(band:band,colors:colors).draw(in:target,screenX:-150)
+            NSGraphicsContext.restoreGraphicsState()
+            let left = try XCTUnwrap(rep.colorAt(x:2,y:1)?.usingColorSpace(.sRGB))
+            let right = try XCTUnwrap(rep.colorAt(x:98,y:1)?.usingColorSpace(.sRGB))
+            XCTAssertEqual(left.redComponent > left.blueComponent,reverse)
+            XCTAssertEqual(right.blueComponent > right.redComponent,reverse)
+            // An inset rim must pick up both colors, not stretch the full band.
+            XCTAssertGreaterThan(min(left.redComponent,left.blueComponent),0.10)
+            XCTAssertGreaterThan(min(right.redComponent,right.blueComponent),0.10)
+            XCTAssertLessThan(try XCTUnwrap(rep.colorAt(x:5,y:59)).brightnessComponent,0.01)
+        }
+    }
+}

@@ -32,6 +32,13 @@ struct WindowPairing {
         return .detach
     }
 
+    // NSWorkspace and AX can still report the old foreground state for
+    // several turns after AXHidden succeeds. During dismissal only an
+    // explicit hotkey may reverse it. The parked observer retries Dock opens.
+    static func settled(since parked:TimeInterval,now:TimeInterval) -> Bool {
+        now - parked >= 0.25
+    }
+
     static func coversDisplay(_ frame:CGRect, visible:CGRect) -> Bool {
         !visible.isEmpty && frame.insetBy(dx:-1,dy:-1).contains(visible)
     }

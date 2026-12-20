@@ -109,7 +109,10 @@ import UniformTypeIdentifiers
         model.clearSlide = { [weak self] in self?.discardImages() }
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
                      NSWorkspace.sessionDidResignActiveNotification] {
-            NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(discardImages),name:name,object:nil)
+            NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(suspendCapture),name:name,object:nil)
+        }
+        for name in [NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(resumeCapture),name:name,object:nil)
         }
         if defaults.bool(forKey:"codexSlide") {
             model.canCapture = CGPreflightScreenCaptureAccess()
@@ -161,12 +164,23 @@ import UniformTypeIdentifiers
     }
     @objc func unhidden(_ note:Notification) {
         if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication, let id = app.bundleIdentifier {
-            drawers[id]?.externalUnhide(app,selected:showing == id)
+            drawers[id]?.externalUnhide(app)
         }
     }
     @objc func activated() {
         guard !popover.isVisible else { return }
+        if let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier, id != showing {
+            drawers[id]?.focusChanged()
+        }
         if let showing { drawers[showing]?.focusChanged() }
+    }
+    @objc func suspendCapture() {
+        chrome.menuFrost.sampler.suspended = true
+        discardImages()
+    }
+    @objc func resumeCapture() {
+        chrome.menuFrost.sampler.suspended = false
+        screens()
     }
     @objc func discardImages() { drawers.values.forEach { $0.discardImage() } }
     @objc func spaceChanged() {
@@ -244,14 +258,14 @@ import UniformTypeIdentifiers
         }
         model.allowed = AXIsProcessTrusted()
         model.login = SMAppService.mainApp.status == .enabled
-        if defaults.bool(forKey:"codexSlide") { model.canCapture = CGPreflightScreenCaptureAccess() }
+        if defaults.bool(forKey:"codexSlide") || defaults.bool(forKey:"matchMenuEdge") { model.canCapture = CGPreflightScreenCaptureAccess() }
         NSApp.activate(ignoringOtherApps:true)
         panel?.makeKeyAndOrderFront(nil)
         poll?.invalidate()
         poll = Timer.scheduledTimer(withTimeInterval:1,repeats:true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                if self.defaults.bool(forKey:"codexSlide") && !self.model.canCapture && CGPreflightScreenCaptureAccess() {
+                if (self.defaults.bool(forKey:"codexSlide") || self.defaults.bool(forKey:"matchMenuEdge")) && !self.model.canCapture && CGPreflightScreenCaptureAccess() {
                     self.model.canCapture = true
                 }
                 let allowed = AXIsProcessTrusted()
@@ -333,6 +347,17 @@ import UniformTypeIdentifiers
         }
         if showing != app.id { external?.putAway(keepChrome:switching) }
         let drawer = drawers[app.id] ?? WindowDrawer(bundleID:app.id,chrome:chrome)
+        drawer.rejoinPrimary = { [weak self] in
+            guard let self, self.tabs.primary.id == app.id else { return false }
+            if self.showing != app.id {
+                guard let embedded = self.embedded(self.showing) else { return false }
+                embedded.putAway(keepChrome:true)
+                self.tabs.select(0)
+                self.showing = app.id
+                self.chrome.primary = app.name
+            }
+            return true
+        }
         drawer.report = { [weak self] text in
             guard let self, self.showing == app.id else { return }
             if self.chrome.hasContent { self.chrome.hide() }

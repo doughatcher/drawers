@@ -69,6 +69,7 @@ struct SettingsView: View {
     @AppStorage("height") var height = 75
     @AppStorage("coverControls") var coverControls = true
     @AppStorage("animate") var animate = true
+    @AppStorage("matchMenuEdge") var matchMenuEdge = false
     @AppStorage("codexSlide") var codexSlide = false
     private var transition: Binding<Int> {
         Binding(get: { !animate ? 0 : (codexSlide ? 2 : 1) }, set: { choice in
@@ -166,6 +167,17 @@ struct SettingsView: View {
                                  : "Codex slide needs Screen Recording access for a temporary window image. Glass reveal is active until allowed.")
                                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                             if !model.canCapture { Button("Allow…") { model.allowCapture() } }
+                        }
+                    }
+                    HStack {
+                        Toggle("Match colors along the menu bar edge",isOn:$matchMenuEdge)
+                            .help("Samples a 2-point strip while the drawer is open. Requires Screen Recording. Only a color gradient is kept in memory.")
+                            .onChange(of:matchMenuEdge) { _,_ in
+                                model.canCapture = CGPreflightScreenCaptureAccess()
+                                model.resize()
+                            }
+                        if matchMenuEdge && !model.canCapture && !codexSlide {
+                            Button("Allow…") { model.allowCapture() }
                         }
                     }
                     Toggle("Cover traffic lights until hover",isOn:$coverControls)
